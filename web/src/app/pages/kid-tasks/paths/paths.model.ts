@@ -27,9 +27,12 @@ export interface PathItem extends Point {
   kind: ItemKind;
 }
 
-/* One puzzle = one printed page. The path lives on the grid's corner points: (0,0)…(size,size). */
+/* One puzzle = one printed page. The path lives on the grid's corner points: (0,0)…(size,height). */
 export interface PathPuzzle {
+  /* columns of squares */
   size: number;
+  /* rows of squares; sheets saved before the height setting have none and are square */
+  height?: number;
   start: Point;
   steps: Step[];
   end: Point;
@@ -58,16 +61,21 @@ export const MAX_ITEMS = 6;
 export const DEFAULT_ITEMS = 3;
 
 const key = (p: Point) => `${p.x},${p.y}`;
-const onBorder = (p: Point, size: number) => p.x === 0 || p.y === 0 || p.x === size || p.y === size;
+
+export function heightOf(p: PathPuzzle): number {
+  return p.height ?? p.size;
+}
 
 /* Builds a path that (1) starts on the left edge, (2) never touches a point twice, so the drawn path
    is unambiguous, (3) never repeats or reverses the previous direction, and (4) ends on the top,
-   right or bottom border, where the goal picture can sit outside the grid. */
-export function makePuzzle(count: number): PathPuzzle {
+   right or bottom border, where the goal picture can sit outside the grid. The field is `height` rows
+   tall (square by default). */
+export function makePuzzle(count: number, height = gridFor(count).size): PathPuzzle {
   const { size, maxLen } = gridFor(count);
+  const isGoalBorder = (p: Point) => p.x !== 0 && (p.y === 0 || p.y === height || p.x === size);
 
   for (let attempt = 0; attempt < 5000; attempt++) {
-    const start = { x: 0, y: rnd(1, size - 1) };
+    const start = { x: 0, y: rnd(1, height - 1) };
     const visited = new Set([key(start)]);
     const steps: Step[] = [];
     let at = start;
@@ -82,8 +90,8 @@ export function makePuzzle(count: number): PathPuzzle {
         const { dx, dy } = DIRS[dir];
         for (let len = 1; len <= maxLen; len++) {
           const p = { x: at.x + dx * len, y: at.y + dy * len };
-          if (p.x < 0 || p.y < 0 || p.x > size || p.y > size || visited.has(key(p))) break;
-          if (last && !(onBorder(p, size) && p.x !== 0)) continue;
+          if (p.x < 0 || p.y < 0 || p.x > size || p.y > height || visited.has(key(p))) break;
+          if (last && !isGoalBorder(p)) continue;
           options.push({ dir, len });
         }
       }
@@ -96,7 +104,7 @@ export function makePuzzle(count: number): PathPuzzle {
       steps.push(step);
       prev = step.dir;
     }
-    if (steps.length === count) return { size, start, steps, end: at };
+    if (steps.length === count) return { size, height, start, steps, end: at };
   }
   throw new Error(`no arrow path found with ${count} steps`);
 }
@@ -118,21 +126,34 @@ function pathCorners(p: PathPuzzle): Set<string> {
   return new Set(pathPoints(p).map(key));
 }
 
-/* Lays coins and meat on points of the right path (never the start or the end), so a kid who walks the
-   right path finds every one of them and can tick them off under the field. */
+/* Lays coins and meat where a step ends and the path turns (never the start or the end), so a kid
+   finishes counting a step before picking one up, and a kid who walks the right path finds them all. */
 export function placeItems(p: PathPuzzle, count: number): PathItem[] {
-  const points = shuffle(innerPoints(p)).slice(0, count);
+  const points = shuffle(turnPoints(p)).slice(0, count);
   const kinds = shuffle([...ITEM_KINDS, ...points.map(() => pick(ITEM_KINDS))].slice(0, points.length));
   return points.map((point, i) => ({ ...point, kind: kinds[i] }));
 }
 
-/* how many items fit on this path: one per point, start and end left free */
+/* how many items fit on this path: one per turn */
 export function roomForItems(p: PathPuzzle): number {
-  return innerPoints(p).length;
+  return p.steps.length - 1;
 }
 
-function innerPoints(p: PathPuzzle): Point[] {
-  return pathPoints(p).slice(1, -1);
+/* the point where each step ends, except the last one (that is the end) */
+export function turnPoints(p: PathPuzzle): Point[] {
+  const turns: Point[] = [];
+  let at = p.start;
+  for (const { dir, len } of p.steps.slice(0, -1)) {
+    at = { x: at.x + DIRS[dir].dx * len, y: at.y + DIRS[dir].dy * len };
+    turns.push(at);
+  }
+  return turns;
+}
+
+/* true when every item lies on a turn (sheets saved before that rule may have them mid-step) */
+export function itemsOnTurns(p: PathPuzzle): boolean {
+  const turns = new Set(turnPoints(p).map(key));
+  return (p.items ?? []).every((item) => turns.has(key(item)));
 }
 
 /* Puts obstacles only in squares that share not even a corner with the path, so the right path never
@@ -144,7 +165,7 @@ export function placeObstacles(p: PathPuzzle, count: number, taken: Obstacle[] =
   const near: Point[] = [];
   const far: Point[] = [];
   for (let x = 0; x < p.size; x++) {
-    for (let y = 0; y < p.size; y++) {
+    for (let y = 0; y < heightOf(p); y++) {
       const own = [key({ x, y }), key({ x: x + 1, y }), key({ x, y: y + 1 }), key({ x: x + 1, y: y + 1 })];
       if (own.some((c) => corners.has(c)) || occupied.has(key({ x, y }))) continue;
       /* "near": a corner of this square is one step away from the path */

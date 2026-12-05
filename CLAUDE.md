@@ -167,8 +167,12 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   pages that no longer fit are regenerated. Every picture has a `set` (same
   names as the math picture sets, plus `home`); the sheet uses only enabled sets.
 - Arrow paths: difficulty is only the number of steps (3–14, default 6; the
-  grid and longest step grow with it — `gridFor()`). No pre-drawn example step:
-  the owner found it confusing. The generator's guarantees (start on the left
+  grid's width and longest step grow with it — `gridFor()`). No pre-drawn example step:
+  the owner found it confusing. No instruction text on the sheet either (owner's
+  choice; the only page-sheet without `how`). Field height is a setting in rows
+  (`height` on the puzzle, missing = square in old saves — `heightOf()`): from
+  square up to the whole A4 page (`maxHeightFor()` in `paths.scenery.ts`; the
+  drawing is always 150mm wide, its height follows the rows). The generator's guarantees (start on the left
   edge, no point visited twice, no repeated/reversed direction, end on the
   top/right/bottom border) are what make the answer unique — keep them.
   Obstacles (0–12, default 4, shown as stones) go only in squares that share
@@ -186,8 +190,9 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   stones as `taken`, so two never share a square). Each square always gets the
   same stone or enemy, picked from its position.
   Items (coins and meat, 0–6, default 3; both kinds whenever there are two or
-  more) lie only on points of the right path, never on the start or end
-  (`placeItems`). Dots are drawn over every picture on the field, so a kid
+  more) lie only where a step of the right path ends and it turns, never on
+  the start or end (`placeItems`, `turnPoints`), so a kid finishes counting a step
+  before picking one up (meat mid-step made kids lose count). Dots are drawn over every picture on the field, so a kid
   sees an item sits on a dot to walk through, not where the path stops. Under the field is one empty box per item, so the kid ticks
   them off and sees whether the path found them all. `paths.model.spec.ts`
   checks these rules: `npx ng test --watch=false --browsers=ChromeHeadless`.

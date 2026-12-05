@@ -1,7 +1,7 @@
-import type { ItemKind, PathPuzzle, Point } from './paths.model';
+import { heightOf, type ItemKind, type PathPuzzle, type Point } from './paths.model';
 
 /* The look of an arrow-path sheet: a grass field with a forest around it and stones as obstacles, drawn
-   with sprites from the Tiny Swords pack. Pure layout in grid squares; the path lives on (0,0)…(size,size). */
+   with sprites from the Tiny Swords pack. Pure layout in grid squares; the path lives on (0,0)…(size,height). */
 
 const ART = '/img/kid-tasks/paths';
 export const GRASS_SRC = `${ART}/grass.png`;
@@ -43,13 +43,30 @@ function heroCentre(p: PathPuzzle): Point {
 function castleAt(p: PathPuzzle): Picture {
   const box = { width: CASTLE_WIDTH, height: CASTLE_HEIGHT };
   if (p.end.y === 0) return { ...box, x: p.end.x - CASTLE_WIDTH / 2, y: -CASTLE_GAP - CASTLE_HEIGHT };
-  if (p.end.y === p.size) return { ...box, x: p.end.x - CASTLE_WIDTH / 2, y: p.size + CASTLE_GAP };
+  if (p.end.y === heightOf(p)) return { ...box, x: p.end.x - CASTLE_WIDTH / 2, y: heightOf(p) + CASTLE_GAP };
   return { ...box, x: p.size + CASTLE_GAP, y: p.end.y - CASTLE_HEIGHT / 2 };
 }
 
-/* the field reaches one square past the grid, so border dots and the pictures next to them stand on grass */
-function viewBoxFor(size: number): string {
-  return `-2.6 -2.75 ${size + 5.2} ${size + 5.2}`;
+/* the field reaches one square past the grid, so border dots and the pictures next to them stand on grass;
+   the forest, the knight and the castle take this many squares around the grid */
+const MARGIN_SQUARES = 5.2;
+function viewBoxFor(size: number, height: number): string {
+  return `-2.6 -2.75 ${size + MARGIN_SQUARES} ${height + MARGIN_SQUARES}`;
+}
+
+/* The drawing always takes the width an A4 page leaves after the step list (210 − 24 margin − 30 list).
+   Its height follows the rows; the tallest one leaves room on the page for the "found" boxes and "Done!". */
+const DRAWING_WIDTH_MM = 150;
+const MAX_DRAWING_HEIGHT_MM = 244;
+const mmPerSquare = (size: number) => DRAWING_WIDTH_MM / (size + MARGIN_SQUARES);
+
+export function drawingSizeMm(p: PathPuzzle): { width: number; height: number } {
+  return { width: DRAWING_WIDTH_MM, height: (heightOf(p) + MARGIN_SQUARES) * mmPerSquare(p.size) };
+}
+
+/* the most rows that still fit one A4 page for a field this many columns wide */
+export function maxHeightFor(size: number): number {
+  return Math.floor(MAX_DRAWING_HEIGHT_MM / mmPerSquare(size) - MARGIN_SQUARES);
 }
 
 /* one square of grass: `viewBox` picks the corner, edge or middle tile of the 3×3 tiles in grass.png */
@@ -59,12 +76,12 @@ export interface GrassTile {
   viewBox: string;
 }
 
-function grassTiles(size: number): GrassTile[] {
-  const part = (i: number) => (i === -1 ? 0 : i === size ? 2 : 1);
+function grassTiles(size: number, height: number): GrassTile[] {
+  const part = (i: number, last: number) => (i === -1 ? 0 : i === last ? 2 : 1);
   const tiles: GrassTile[] = [];
-  for (let y = -1; y <= size; y++) {
+  for (let y = -1; y <= height; y++) {
     for (let x = -1; x <= size; x++) {
-      tiles.push({ x, y, viewBox: `${part(x) * GRASS_TILE_PX} ${part(y) * GRASS_TILE_PX} ${GRASS_TILE_PX} ${GRASS_TILE_PX}` });
+      tiles.push({ x, y, viewBox: `${part(x, size) * GRASS_TILE_PX} ${part(y, height) * GRASS_TILE_PX} ${GRASS_TILE_PX} ${GRASS_TILE_PX}` });
     }
   }
   return tiles;
@@ -94,12 +111,12 @@ export interface Tree extends TreeSprite {
 
 /* A ring of trees around the field, the same every time for one grid size, with a clearing wherever a
    tree would hide the start or goal picture. Sorted top to bottom, so nearer trees overlap farther ones. */
-function forestAround(size: number, pictures: Picture[]): Tree[] {
+function forestAround(size: number, height: number, pictures: Picture[]): Tree[] {
   const trees = [
     ...rowOfTrees(-2, size + 2, -0.75, ALL_TREES),
-    ...rowOfTrees(-2, size + 2, size + 1.95, SHORT_TREES),
-    ...columnOfTrees(-1.55, size),
-    ...columnOfTrees(size + 1.55, size),
+    ...rowOfTrees(-2, size + 2, height + 1.95, SHORT_TREES),
+    ...columnOfTrees(-1.55, height),
+    ...columnOfTrees(size + 1.55, height),
   ];
   return trees.filter((tree) => !pictures.some((picture) => covers(tree, picture))).sort((a, b) => a.y + a.height - (b.y + b.height));
 }
@@ -110,9 +127,9 @@ function rowOfTrees(fromX: number, toX: number, footY: number, sprites: TreeSpri
   return trees;
 }
 
-function columnOfTrees(footX: number, size: number): Tree[] {
+function columnOfTrees(footX: number, height: number): Tree[] {
   const trees: Tree[] = [];
-  for (let i = 0, y = 0.6; y <= size + 1.2; i++, y += 1.1) trees.push(plant(ALL_TREES[(i * 3 + 1) % ALL_TREES.length], footX, y));
+  for (let i = 0, y = 0.6; y <= height + 1.2; i++, y += 1.1) trees.push(plant(ALL_TREES[(i * 3 + 1) % ALL_TREES.length], footX, y));
   return trees;
 }
 
@@ -154,7 +171,8 @@ export interface Scene {
 export function sceneFor(p: PathPuzzle): Scene {
   const hero = pictureAt(heroCentre(p), HERO_SIZE);
   const goal = castleAt(p);
-  return { viewBox: viewBoxFor(p.size), grass: grassTiles(p.size), trees: forestAround(p.size, [hero, goal]), hero, goal };
+  const height = heightOf(p);
+  return { viewBox: viewBoxFor(p.size, height), grass: grassTiles(p.size, height), trees: forestAround(p.size, height, [hero, goal]), hero, goal };
 }
 
 /* the enemy in a square, picked by its position like the stones */

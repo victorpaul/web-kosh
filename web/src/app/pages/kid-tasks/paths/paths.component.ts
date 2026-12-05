@@ -11,9 +11,9 @@ import { CheckOptionComponent } from '../components/check-option/check-option.co
 import { SheetActionsComponent } from '../components/sheet-actions/sheet-actions.component';
 import {
   DEFAULT_ENEMIES, DEFAULT_ITEMS, DEFAULT_OBSTACLES, DEFAULT_STEPS, DIRS, Dir, ITEM_KINDS, ItemKind, MAX_ENEMIES, MAX_ITEMS, MAX_OBSTACLES, MAX_STEPS, MIN_STEPS,
-  PathPuzzle, makePuzzle, placeItems, placeObstacles, roomForItems,
+  PathPuzzle, gridFor, heightOf, itemsOnTurns, makePuzzle, placeItems, placeObstacles, roomForItems,
 } from './paths.model';
-import { GOAL_SRC, GRASS_SRC, HERO_SRC, ITEM_SIZE, ITEM_SRC, Scene, enemyFor, sceneFor, stoneFor } from './paths.scenery';
+import { GOAL_SRC, GRASS_SRC, HERO_SRC, ITEM_SIZE, ITEM_SRC, Scene, drawingSizeMm, enemyFor, maxHeightFor, sceneFor, stoneFor } from './paths.scenery';
 
 /* one row of the "found" list under the field: the item's picture and a box per item to tick */
 interface FoundRow {
@@ -28,6 +28,8 @@ interface PathsSheet {
   name: string;
   /* how many arrows to follow: the only difficulty setting */
   steps: number;
+  /* rows of squares in the field: from square up to the whole A4 page */
+  height: number;
   /* pictures in squares the path never touches: fun to look at, and a miscount bumps into one */
   obstacles: number;
   /* enemies: placed like the stones, in squares the path never touches */
@@ -74,14 +76,15 @@ export class PathsComponent {
     this.syncPuzzles();
   }
 
-  /* ---------- drawing helpers ---------- */
-  /* the second instruction line: what the stones and the items on this page mean */
-  note(p: PathPuzzle): string {
-    const lines = [];
-    if (p.obstacles?.length || p.enemies?.length) lines.push(this.i18n.t('a.howObstacles'));
-    if (p.items?.length) lines.push(this.i18n.t('a.howItems'));
-    return lines.join(' ');
+  /* the field is never narrower than tall: the shortest is square, the tallest fills the page */
+  minHeight(): number {
+    return gridFor(this.state.steps).size;
   }
+  maxHeight(): number {
+    return maxHeightFor(this.minHeight());
+  }
+
+  /* ---------- drawing helpers ---------- */
   foundRows(p: PathPuzzle): FoundRow[] {
     return ITEM_KINDS.map((kind) => ({ kind, boxes: (p.items ?? []).filter((item) => item.kind === kind).map((_, i) => i) })).filter(
       (row) => row.boxes.length,
@@ -95,13 +98,13 @@ export class PathsComponent {
     }
     return scene;
   }
-  /* the grid is square and gets the width an A4 page leaves after the step list (210 − 24 margin − 30 list) */
-  sizeMm(): number {
-    return 150;
-  }
-  /* 0…size: the row and column numbers of the dots */
-  dotIndexes(p: PathPuzzle): number[] {
+  readonly drawingSizeMm = drawingSizeMm;
+  /* 0…size and 0…height: the column and row numbers of the dots */
+  dotColumns(p: PathPuzzle): number[] {
     return Array.from({ length: p.size + 1 }, (_, i) => i);
+  }
+  dotRows(p: PathPuzzle): number[] {
+    return Array.from({ length: heightOf(p) + 1 }, (_, i) => i);
   }
   rotate(dir: Dir): string {
     return `rotate(${DIRS[dir].rotate})`;
@@ -110,6 +113,10 @@ export class PathsComponent {
   /* ---------- actions ---------- */
   setSteps(steps: number): void {
     this.state.steps = steps;
+    this.syncPuzzles();
+  }
+  setHeight(height: number): void {
+    this.state.height = height;
     this.syncPuzzles();
   }
   setObstacles(obstacles: number): void {
@@ -151,13 +158,15 @@ export class PathsComponent {
   /* keeps the puzzles that still fit the settings, makes the missing ones */
   private syncPuzzles(): void {
     const s = this.state;
-    const keep = s.puzzles.filter((p) => p.steps.length === s.steps).slice(0, s.count);
-    while (keep.length < s.count) keep.push(makePuzzle(s.steps));
+    /* more steps can mean a wider field, which needs more rows to stay square */
+    s.height = Math.min(Math.max(s.height, this.minHeight()), this.maxHeight());
+    const keep = s.puzzles.filter((p) => p.steps.length === s.steps && heightOf(p) === s.height).slice(0, s.count);
+    while (keep.length < s.count) keep.push(makePuzzle(s.steps, s.height));
     /* a new obstacle count re-places the obstacles but keeps each path */
     for (const p of keep) {
       if (p.obstacles?.length !== s.obstacles) p.obstacles = placeObstacles(p, s.obstacles, p.enemies);
       if (p.enemies?.length !== s.enemies) p.enemies = placeObstacles(p, s.enemies, p.obstacles);
-      if (p.items?.length !== Math.min(s.items, roomForItems(p))) p.items = placeItems(p, s.items);
+      if (p.items?.length !== Math.min(s.items, roomForItems(p)) || !itemsOnTurns(p)) p.items = placeItems(p, s.items);
     }
     s.puzzles = keep;
     this.persist();
@@ -166,6 +175,8 @@ export class PathsComponent {
     const s: PathsSheet = {
       name: this.i18n.t('a.defaultTitle'),
       steps: DEFAULT_STEPS,
+      /* square, like the puzzles saved before this setting */
+      height: gridFor(raw.steps ?? DEFAULT_STEPS).size,
       obstacles: DEFAULT_OBSTACLES,
       enemies: DEFAULT_ENEMIES,
       items: DEFAULT_ITEMS,

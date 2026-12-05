@@ -4,6 +4,10 @@
       <app-number-stepper [label]="'a.steps' | t" [value]="state.steps" [min]="minSteps" [max]="maxSteps" (valueChange)="setSteps($event)" />
     </app-rail-group>
 
+    <app-rail-group titleKey="a.height" hintKey="a.heightHint" [hintParams]="{ min: minHeight(), max: maxHeight() }">
+      <app-number-stepper [label]="'a.height' | t" [value]="state.height" [min]="minHeight()" [max]="maxHeight()" (valueChange)="setHeight($event)" />
+    </app-rail-group>
+
     <app-rail-group titleKey="a.obstacles" hintKey="a.obstaclesHint" [hintParams]="{ max: maxObstacles }">
       <app-number-stepper [label]="'a.obstacles' | t" [value]="state.obstacles" [min]="0" [max]="maxObstacles" (valueChange)="setObstacles($event)" />
     </app-rail-group>
@@ -29,7 +33,7 @@
   </ng-container>
 
   @for (p of state.puzzles; track $index) {
-    <app-page-sheet [how]="'a.how' | t" [note]="note(p)" [done]="state.done">
+    <app-page-sheet [done]="state.done">
       <div class="puzzle">
         <ol class="steps">
           @for (step of p.steps; track $index) {
@@ -45,8 +49,9 @@
         </ol>
 
         @let scene = sceneOf(p);
+        @let drawing = drawingSizeMm(p);
         <div class="board">
-          <svg class="grid" [attr.viewBox]="scene.viewBox" [style.width.mm]="sizeMm()" [style.height.mm]="sizeMm()">
+          <svg class="grid" [attr.viewBox]="scene.viewBox" [style.width.mm]="drawing.width" [style.height.mm]="drawing.height">
             <!-- tiles overlap a hair so no seams show; the group's opacity keeps the overlaps invisible -->
             <g class="field">
               @for (tile of scene.grass; track $index) {
@@ -69,8 +74,8 @@
               <image [attr.href]="enemyFor(e)" [attr.x]="e.x" [attr.y]="e.y" width="1" height="1" />
             }
             <!-- dots on top of the pictures: a coin or meat lies on a dot the path goes through, not at its end -->
-            @for (x of dotIndexes(p); track x) {
-              @for (y of dotIndexes(p); track y) {
+            @for (x of dotColumns(p); track x) {
+              @for (y of dotRows(p); track y) {
                 <circle class="gp" [attr.cx]="x" [attr.cy]="y" r="0.1" />
               }
             }
