@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  --start: #2f6fd8;
+  --jump: #de6a4e;
+  --result: #2e8b45;
+}
+svg {
+  display: block;
+  /* a printed card is a bit wider than the row */
+  margin-inline: auto;
+  max-width: 100%;
+  font-family: var(--kid);
+  font-weight: 700;
+}
+text {
+  fill: #16243c;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.number {
+  font-size: 10px;
+}
+.label {
+  font-size: 5.6px;
+}
+.hero {
+  font-size: 11px;
+
+  &.small {
+    font-size: 7px;
+  }
+}
+.treat {
+  font-size: 7px;
+}
+.ruler {
+  fill: #fdf2c9;
+  stroke: #c2a050;
+  stroke-width: 0.4;
+}
+.mark {
+  fill: none;
+  stroke: #16243c;
+  stroke-width: 0.5;
+
+  /* quiet, so the numbered marks stay the ones to jump on */
+  &.small {
+    stroke: #a98f55;
+    stroke-width: 0.2;
+  }
+}
+.line,
+.answer {
+  fill: none;
+  stroke: #16243c;
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the example: each number of the sum shares its colour with its part of the ruler */
+.line {
+  stroke-width: 0.7;
+}
+.start {
+  stroke: var(--start);
+}
+.jump {
+  stroke: var(--jump);
+}
+.result,
+.example .answer {
+  stroke: var(--result);
+}
+.example .answer {
+  stroke-width: 0.7;
+}
+.example .first {
+  fill: var(--start);
+}
+.example .second {
+  fill: var(--jump);
+}
+.gap {
+  fill: none;
+  stroke: var(--example-ground);
+  stroke-width: 2.4;
+}
+.landed {
+  fill: var(--result);
+}

@@ -1,0 +1,331 @@
+{
+  "projects": [
+    {
+      "id": "chalk-watch",
+      "name": "Chalk Watch",
+      "icon": "/img/projects/chalk-watch.png",
+      "tagline": {
+        "en": "A hand-written watch face for Garmin watches.",
+        "uk": "Рукописний циферблат для годинників Garmin."
+      },
+      "status": "released",
+      "platforms": [
+        "garmin"
+      ],
+      "links": [
+        {
+          "url": "https://apps.garmin.com/en-US/apps/1b2d5771-651f-4c10-8b1b-600d2fa07c18",
+          "label": {
+            "en": "Connect IQ Store",
+            "uk": "Connect IQ Store"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "label": {
+            "en": "Price",
+            "uk": "Ціна"
+          },
+          "value": {
+            "en": "Free",
+            "uk": "Безкоштовно"
+          }
+        },
+        {
+          "label": {
+            "en": "Rating",
+            "uk": "Оцінка"
+          },
+          "value": "4.3 ★"
+        },
+        {
+          "label": {
+            "en": "Downloads",
+            "uk": "Завантажень"
+          },
+          "value": "100K+"
+        },
+        {
+          "label": {
+            "en": "Watch models",
+            "uk": "Моделей годинників"
+          },
+          "value": "130+"
+        },
+        {
+          "label": {
+            "en": "Languages",
+            "uk": "Мов"
+          },
+          "value": "12"
+        }
+      ],
+      "sections": [
+        {
+          "title": {
+            "en": "About",
+            "uk": "Про застосунок"
+          },
+          "paragraphs": [
+            {
+              "en": "Chalk Watch shows the time in big brush-stroke digits, as if written in chalk, with the next days of the week beside it and a few stats of your choice underneath.",
+              "uk": "Chalk Watch показує час великими цифрами, наче написаними крейдою. Поруч — найближчі дні тижня, а під ними — кілька показників на ваш вибір."
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "What it can show",
+            "uk": "Що може показувати"
+          },
+          "points": [
+            {
+              "en": "Steps and floors climbed",
+              "uk": "Кроки й пройдені поверхи"
+            },
+            {
+              "en": "Calories",
+              "uk": "Калорії"
+            },
+            {
+              "en": "Heart rate",
+              "uk": "Пульс"
+            },
+            {
+              "en": "Weather",
+              "uk": "Погоду"
+            },
+            {
+              "en": "Watch battery",
+              "uk": "Заряд годинника"
+            },
+            {
+              "en": "Unread messages",
+              "uk": "Непрочитані повідомлення"
+            },
+            {
+              "en": "Whether the phone is connected",
+              "uk": "Чи під'єднано телефон"
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Settings",
+            "uk": "Налаштування"
+          },
+          "points": [
+            {
+              "en": "Light or dark background and your own text colour",
+              "uk": "Світле чи темне тло і власний колір тексту"
+            },
+            {
+              "en": "Several hand-written fonts",
+              "uk": "Кілька рукописних шрифтів"
+            },
+            {
+              "en": "What goes at the top, on the right and at the bottom left",
+              "uk": "Що показувати вгорі, праворуч і внизу ліворуч"
+            },
+            {
+              "en": "A beep when the phone disconnects",
+              "uk": "Сигнал, коли телефон від'єднався"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "namapi",
+      "name": "Namapi",
+      "icon": "/img/projects/namapi.svg",
+      "tagline": {
+        "en": "See your friends on a map, in real time.",
+        "uk": "Друзі на мапі в реальному часі."
+      },
+      "status": "android-closed-testing",
+      "platforms": [
+        "android"
+      ],
+      "sections": [
+        {
+          "title": {
+            "en": "About",
+            "uk": "Про застосунок"
+          },
+          "paragraphs": [
+            {
+              "en": "Namapi shows where your friends are right now. Open the map and see everyone who shares with you, live.",
+              "uk": "Namapi показує, де зараз ваші друзі. Відкрийте мапу — і побачите наживо всіх, хто ділиться з вами."
+            },
+            {
+              "en": "The Android app is in closed testing now.",
+              "uk": "Застосунок для Android зараз на закритому тестуванні."
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "How it works",
+            "uk": "Як це працює"
+          },
+          "points": [
+            {
+              "en": "Precise when it matters: friends' positions update live while you're looking at the map",
+              "uk": "Точно, коли це важливо: позиції друзів оновлюються наживо, поки ви дивитеся на мапу"
+            },
+            {
+              "en": "Gentle on the battery the rest of the time, and works even when the app is closed",
+              "uk": "Береже батарею решту часу і працює, навіть коли застосунок закрито"
+            },
+            {
+              "en": "You choose who sees you; when both share, you are friends. Friends are added with a QR code",
+              "uk": "Ви самі обираєте, хто вас бачить; коли діляться обоє — ви друзі. Друзі додаються через QR-код"
+            },
+            {
+              "en": "Pause sharing for an hour, from any of your devices",
+              "uk": "Пауза на годину — з будь-якого вашого пристрою"
+            },
+            {
+              "en": "Live link: someone without the app sees you for 1–24 hours; you can revoke it",
+              "uk": "Живе посилання: людина без застосунку бачить вас 1–24 години; його можна відкликати"
+            },
+            {
+              "en": "No history: only the latest position is kept",
+              "uk": "Без історії: зберігається лише остання позиція"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "hidden": true,
+      "name": "RooTS",
+      "icon": "/img/projects/roots.png",
+      "tagline": {
+        "en": "A real-time strategy game for computers and phones.",
+        "uk": "Стратегія в реальному часі для комп'ютерів і телефонів."
+      },
+      "status": "in-development",
+      "platforms": [
+        "mac",
+        "windows",
+        "android"
+      ],
+      "sections": [
+        {
+          "title": {
+            "en": "About",
+            "uk": "Про гру"
+          },
+          "paragraphs": [
+            {
+              "en": "RooTS is a real-time strategy game: gather wood, train pawns, build and fight. It plays both with a mouse on a computer and with touch on a phone, and multiplayer is on the way.",
+              "uk": "RooTS — стратегія в реальному часі: збирайте дерево, тренуйте пішаків, будуйте й воюйте. Вона грається як мишею на комп'ютері, так і дотиками на телефоні, а згодом з'явиться мультиплеєр."
+            },
+            {
+              "en": "Not released yet. The first tutorial levels already play on the phone.",
+              "uk": "Гру ще не випущено. Перші навчальні рівні вже можна пройти на телефоні."
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "What's in it",
+            "uk": "Що в ній є"
+          },
+          "points": [
+            {
+              "en": "Gathering, building, training units, upgrades and combat",
+              "uk": "Збирання ресурсів, будівництво, тренування загонів, покращення й бої"
+            },
+            {
+              "en": "Fog of war: explore the map to see what's out there",
+              "uk": "Туман війни: досліджуйте мапу, щоб побачити, що там"
+            },
+            {
+              "en": "Comfortable controls on both: the mouse on a computer; tap, drag, hold and pinch on a phone",
+              "uk": "Зручне керування всюди: миша на комп'ютері; дотик, перетягування, утримання й щипок на телефоні"
+            },
+            {
+              "en": "Tutorial levels that teach one thing at a time",
+              "uk": "Навчальні рівні, що вчать одного за раз"
+            },
+            {
+              "en": "Units that talk in speech bubbles, and a king who runs out of patience",
+              "uk": "Юніти, що говорять у бульбашках, і король, якому уривається терпець"
+            }
+          ]
+        }
+      ],
+      "images": [
+        "/img/projects/roots-menu.jpg"
+      ]
+    },
+    {
+      "id": "owl",
+      "name": "Owl",
+      "icon": "/img/projects/owl.svg",
+      "tagline": {
+        "en": "A Telegram bot that keeps an eye on web pages and tells me when something happens.",
+        "uk": "Telegram-бот, що наглядає за сторінками й повідомляє, коли щось сталося."
+      },
+      "status": "closed-testing",
+      "platforms": [
+        "telegram"
+      ],
+      "sections": [
+        {
+          "title": {
+            "en": "About",
+            "uk": "Про бота"
+          },
+          "paragraphs": [
+            {
+              "en": "Send the owl a question with a link, like \"Is this printer in stock at 700 UAH or less?\". It keeps an eye on the page and messages you the moment the answer becomes yes.",
+              "uk": "Надішліть сові питання з посиланням, наприклад: «Чи є цей принтер у наявності за 700 грн або дешевше?». Вона наглядатиме за сторінкою й напише вам, щойно відповідь стане «так»."
+            },
+            {
+              "en": "A personal assistant: for now it serves only my own chats.",
+              "uk": "Особистий помічник: поки що працює лише в моїх чатах."
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "What it does",
+            "uk": "Що вміє"
+          },
+          "points": [
+            {
+              "en": "Understands the question in plain words, no setup or filters",
+              "uk": "Розуміє питання звичайними словами, без налаштувань і фільтрів"
+            },
+            {
+              "en": "Tells you right away if a question can't be tracked",
+              "uk": "Одразу каже, якщо за питанням стежити не вийде"
+            },
+            {
+              "en": "Decides by itself how often to look: prices every hour, rarer things once a day",
+              "uk": "Сама вирішує, як часто дивитися: ціни щогодини, рідкісніше — раз на день"
+            },
+            {
+              "en": "When it happens, you get a notification with a picture of the page as proof",
+              "uk": "Коли це стається, приходить сповіщення із зображенням сторінки як доказом"
+            },
+            {
+              "en": "Progress shows as reactions on your message; what it's watching stays pinned in the chat",
+              "uk": "Прогрес видно з реакцій на ваше повідомлення; те, за чим вона стежить, закріплено в чаті"
+            },
+            {
+              "en": "Stop any time with a button; after a quiet week it asks whether to keep watching",
+              "uk": "Зупинити можна кнопкою; після тижня без новин вона питає, чи стежити далі"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

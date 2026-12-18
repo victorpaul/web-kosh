@@ -1,0 +1,42 @@
+<div class="task" [class.squared]="squares()" [style.--w]="shape().width" [style.--h]="shape().height">
+  @if (highlight() !== null) {
+    <span class="highlight" [style.grid-column]="shape().width - highlight()!"></span>
+  }
+  @if (startArrow()) {
+    <svg class="arrow" viewBox="0 0 10 10" aria-hidden="true" [style.grid-column]="shape().width">
+      <path d="M5 1.5V8.2M2.3 5.6L5 8.3L7.7 5.6" />
+    </svg>
+  }
+  @for (col of answerColumns(); track col) {
+    <span class="cell" [style.grid-row]="shape().answerRow" [style.grid-column]="col"></span>
+  }
+  @if (carryBoxes()) {
+    @for (col of carryColumns(); track col) {
+      <span class="carry" [style.grid-column]="col"></span>
+    }
+  }
+  @if (answerBoxes()) {
+    @for (col of boxColumns(); track col) {
+      <span class="box" [style.grid-row]="shape().answerRow" [style.grid-column]="col"></span>
+    }
+  }
+  @for (row of shape().rules; track row) {
+    <span class="rule" [style.grid-row]="row"></span>
+  }
+  @for (mark of shape().digits; track $index) {
+    @if (blank()) {
+      <span class="box" [style.grid-row]="mark.row" [style.grid-column]="mark.col"></span>
+    } @else {
+      <span class="digit" [style.grid-row]="mark.row" [style.grid-column]="mark.col">{{ mark.digit }}</span>
+    }
+  }
+  @for (mark of answerDigits(); track $index) {
+    <span class="digit written" [style.grid-row]="mark.row" [style.grid-column]="mark.col">{{ mark.digit }}</span>
+  }
+  <!-- drawn, not typed: the kid font has no proper minus, and drawn signs sit exactly on the line -->
+  @for (mark of shape().signs; track $index) {
+    <svg class="sign" viewBox="0 0 10 10" aria-hidden="true" [style.grid-row]="mark.row + ' / span 2'" [style.grid-column]="mark.col">
+      <path [attr.d]="signPaths[mark.op]" />
+    </svg>
+  }
+</div>

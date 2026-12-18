@@ -11,4 +11,6 @@ import { ShapeComponent } from '../components/shape/shape.component';
   styleUrl: './kid-tasks-home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class KidTasksHomeComponent {}
+export class KidTasksHomeComponent {
+  readonly rulerNumbers = [0, 1, 2, 3, 4, 5, 6];
+}

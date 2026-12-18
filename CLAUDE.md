@@ -61,6 +61,23 @@ A new page should read almost like a list of `<app-*>` tags in its template.
     different layout means reordering/restyling those tags, not rewriting
     markup. See `pages/cv/` for the pattern.
 
+## My apps (`pages/project/`, route `/apps/:id`)
+
+- One page renders every app (Chalk Watch, Namapi, RooTS, Owl); each has its own
+  top-nav tab in `layout/header`. Content is data: `public/data/projects.json`
+  (`core/models/project.model.ts`, `LocalizedText` everywhere), loaded by
+  `core/projects/project.service.ts`. The text sells the outcome — what the
+  user gets — never how it is built (no languages, frameworks, AI, hosting,
+  architecture): the owner keeps that private. Adding an app = a JSON entry, its icon in
+  `public/img/projects/`, a header tab and a `nav.` key — no new component.
+  `"hidden": true` closes an app's page (its header tab is removed by hand): RooTS is hidden until its content is updated.
+- Sections (`pages/project/sections/`): `project-summary` (left column: icon,
+  tagline, status, platforms, links, facts) and `project-section` (heading +
+  paragraphs/points); screenshots go through `image-gallery`.
+- Platform labels are `project.platform.<id>`; their icons are a map in
+  `project-summary`. `public/fonts/fontawesome.css` is a hand-picked subset —
+  a new icon needs its `:before` codepoint added there (use `fas`/`fab`).
+
 ## CV (`pages/cv/`, route `/cv`, English only)
 
 - Not in the top nav on purpose: it is reached from the small CV icon next to
@@ -94,8 +111,9 @@ A new page should read almost like a list of `<app-*>` tags in its template.
   both `core/i18n/strings/uk.ts` and `en.ts`. Missing keys fall back to English,
   then to the key itself. Ukrainian is the main language of kid tasks.
 - Key prefixes: `nav.`, `site.`, `timeline.`, `theme.`, `app.` (site chrome);
-  `kids.`, `common.`, `w.`, `m.`, `c.`, `p.` (kid tasks: dashboard, shared,
-  writing, math, colours, papers).
+  `kids.`, `common.`, `w.`, `m.`, `col.`, `learn.`, `ruler.`, `c.`, `a.`, `p.` (kid tasks:
+  dashboard, shared, writing, math, column math, learn column adding, number line, colours,
+  arrow paths, papers).
 - In code use `I18nService.t()`; in templates the `t` pipe. Both read the
   `lang` signal, so OnPush views re-render on a language switch with no
   extra wiring. Don't cache translated text in state.
@@ -114,8 +132,9 @@ Printable A4 worksheets for kids, generated in the browser ("Worksheet Press").
 Ported from a standalone plain-JS app, behaviour kept 1:1.
 
 - `kid-tasks.routes.ts` — dashboard + one route per worksheet page:
-  `home/` (cards), `writing/`, `math/`, `colors/`, `words/` (words & pictures),
-  `paths/` (arrow paths), `papers/`.
+  `home/` (cards), `writing/`, `math/`, `number-line/` (sums on a ruler), `learn-add/` (learn column adding),
+  `column/` (column math), `colors/`, `words/` (words & pictures), `paths/`
+  (arrow paths), `papers/`.
 - Each page = `<page>.model.ts` (types, defaults, **pure generator
   functions** returning data) + a component (state, actions) + a template
   that renders that data. Generators never produce text, only keys
@@ -144,16 +163,23 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
     keeps `min` on and shows `minMessageKey` with `{n}`),
     `sheet-actions` (Generate? / Print / "save as" name / Save / hint; extra
     buttons projected; printing is handled inside),
-    `page-sheet` (one A4 page: `how`, optional `note`, body, "Done!" box; owns
+    `page-sheet` (one A4 page: `how` (empty = no instruction line), optional `note`, body, "Done!" box; owns
     the page break),
     `number-stepper` (field + big − / + buttons, optional `captionKey`, clamps to min/max itself and
     emits a clean number; `size="small"` for in-sheet toolbars — use it for
     every number setting, never a bare `<input type="number">`),
     `match-block` (two columns joined by pencil lines; the page passes
-    `let-i` templates for each side — used by colours and words & pictures).
+    `let-i` templates for each side — used by colours and words & pictures),
+    `column-task` (one column sum/difference/product, one digit per square,
+    sized by the parent's `--cell`; teaching extras: own squares, answer boxes,
+    "start here" arrow, highlighted place, answer digits filled in, `blank` numbers — layout in
+    `column-task.layout.ts`), `place-group` (one digit as counting pictures:
+    ones = dots, tens = sticks, hundreds = squares; reserves room for 9 so rows
+    line up, `fit` for a lone group).
 - `kit/` — `WorksheetStore` (working state + saved library in localStorage),
-  `random.ts` (`rnd`, `pick`, `shuffle`, `clone`), `files.ts` (file picker,
-  image downscale, `clampField` for number inputs).
+  `random.ts` (`rnd`, `pick`, `shuffle`, `clone`, `fillDistinct`), `digits.ts`
+  (`digitsOf`, `carriesInSum` …), `files.ts` (file picker, image downscale,
+  `clampField` for number inputs).
 - Shared worksheet CSS is global in `src/styles/_worksheets.scss`, scoped under
   `.ws` (tokens, rail, inputs, pills, the white A4 `.sheet`, print rules);
   page SCSS keeps only what is specific to that page. `.sheet.page` is the shared
@@ -166,10 +192,42 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   letters only and use the current language; after a language switch only
   pages that no longer fit are regenerated. Every picture has a `set` (same
   names as the math picture sets, plus `home`); the sheet uses only enabled sets.
+- Column math: one page per operation (+, −, ×), each with a level 1–3 (1 no
+  carrying/borrowing, 2 with it, 3 bigger numbers: 2+ carries, borrowing across
+  a zero, × a 2-digit number with two partial rows). Tasks are digits on squared
+  "school notebook" paper; `column-layout.ts` measures everything in whole squares
+  (8mm, a 23 × 29 grid) so digits, drawn signs and rules land on the grid lines.
+  Slot size comes from the level, not the numbers, so a page looks the same each
+  time; the sign sits left of the longer number and a longer answer goes under it
+  (the block never hints how long the answer is).
+  Two looks: cards (default; `card-layout.ts` picks columns and the biggest squares for the count, pale yellow
+  answer squares, a small box for the carried digit from level 2, a different animal per card from
+  `card-animals.ts`) and the squared sheet. "Only 2-digit numbers" has its own generators per level. Sheets saved
+  before the cards existed open as squared sheets with any numbers.
+- Number line: short sums, each a card with its own full-width ruler below it (0–10, can be set up to 0–20); no zeros,
+  at most 9 jumps; one page per operation (+, −). At most 5 rows, 4 with the worked example on top:
+  the child draws the same arrows, so rows need room between sum and ruler (fewer rows = more, `plainRowHeight`). The ruler looks like a
+  real wooden one (pale yellow, marks hanging from the upper edge, faint tenths). The example
+  links the sum to the ruler: blue = the first number and its place, coral = the second number, split into an
+  arrow per jump (jumps carry no numbers, owner's choice), green = the result, its arrow going into the box from the right side. Only the example has coloured lines. Geometry in mm is in
+  `ruler-row/ruler-row.layout.ts`. `heroes.ts`: who jumps and the treat beside the answer box
+  (frog–fly, bunny–carrot, dino–chicken); every row gets a random one of the enabled heroes,
+  never the same twice in a row, so the instruction names nobody. On the ruler the hero appears only in the example, behind the first number — never at 0, a child would count from there. Adding has no crossing lines; taking away has exactly one, which is why its
+  example starts in the right part of the ruler (`exampleStarts`).
+- Learn column adding: the teaching page for a child who finds maths hard and can hardly read (the
+  owner's real goal; column math is the practice page). Addition only, never a carry, no zeros; levels are
+  just number size (43 + 5 · 43 + 25 · 243 + 315). **No words on the sheet** (empty `how`): one sum is a
+  strip of picture cards top to bottom (`step-strip/`): "12 + 1 =" → the same column with arrows showing
+  where each number goes → one card per place (column highlighted, "2 + 1 = 3" beside it, the missing digit
+  of a shorter number is an empty box; amber arrows carry the column's top digit over and its bottom digit
+  under into that little sum) → "12 + 1 = 13" with an arrow from the column's answer. Two strips side by
+  side, split by a line: the example done (left) and the same cards with empty boxes (right); example off =
+  two empty strips. Sticks & dots under each step's sum are a switch. Geometry is in squares
+  (`step-strip.layout.ts`); the square size is the biggest that fits two strips across (`cellMmFor`).
 - Arrow paths: difficulty is only the number of steps (3–14, default 6; the
   grid's width and longest step grow with it — `gridFor()`). No pre-drawn example step:
   the owner found it confusing. No instruction text on the sheet either (owner's
-  choice; the only page-sheet without `how`). Field height is a setting in rows
+  choice; like learn column adding). Field height is a setting in rows
   (`height` on the puzzle, missing = square in old saves — `heightOf()`): from
   square up to the whole A4 page (`maxHeightFor()` in `paths.scenery.ts`; the
   drawing is always 150mm wide, its height follows the rows). The generator's guarantees (start on the left

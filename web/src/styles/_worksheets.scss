@@ -376,6 +376,17 @@
     max-width: 100%;
   }
 
+  /* school-notebook squares every --cell, closed on the right and at the bottom (column arithmetic) */
+  .squared {
+    --grid-line: 0.25mm;
+    --grid-color: #c4d2e6;
+    background-image:
+      linear-gradient(to right, var(--grid-color) var(--grid-line), transparent var(--grid-line)),
+      linear-gradient(to bottom, var(--grid-color) var(--grid-line), transparent var(--grid-line));
+    background-size: var(--cell) var(--cell);
+    box-shadow: inset calc(var(--grid-line) * -1) calc(var(--grid-line) * -1) 0 var(--grid-color);
+  }
+
   /* `.sheet.page`: exactly one A4 page — instruction line, body, optional "Done!" box (colours, arrow paths) */
   .sheet.page {
     height: 297mm;

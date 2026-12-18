@@ -1,0 +1,60 @@
+<div class="strip" [class.example]="filled()" [style.--w]="layout().width" [style.--h]="layout().height">
+  @for (frame of layout().frames; track $index) {
+    <span class="frame squared" [style.grid-row]="frame.row + ' / span ' + frame.rows"></span>
+  }
+
+  @for (card of layout().columns; track $index) {
+    <app-column-task
+      op="add"
+      [task]="task()"
+      [style.grid-row]="card.row + ' / span 4'"
+      [style.grid-column]="'1 / span ' + layout().columnWidth"
+      [blank]="!filled()"
+      [answerBoxes]="!filled() && card.place !== null"
+      [highlight]="card.place"
+      [revealed]="filled() && card.place !== null ? card.place + 1 : 0"
+    />
+  }
+
+  @for (mark of layout().marks; track $index) {
+    @switch (mark.kind) {
+      @case ('plus') {
+        <svg class="sign" viewBox="0 0 10 10" aria-hidden="true" [style.grid-row]="mark.row" [style.grid-column]="mark.col"><path [attr.d]="signPaths.plus" /></svg>
+      }
+      @case ('equals') {
+        <svg class="sign" viewBox="0 0 10 10" aria-hidden="true" [style.grid-row]="mark.row" [style.grid-column]="mark.col"><path [attr.d]="signPaths.equals" /></svg>
+      }
+      @case ('given') {
+        <span class="digit" [style.grid-row]="mark.row" [style.grid-column]="mark.col">{{ mark.digit }}</span>
+      }
+      @default {
+        @if (filled() && mark.kind !== 'missing') {
+          <span class="digit" [class.written]="mark.kind === 'answer'" [style.grid-row]="mark.row" [style.grid-column]="mark.col">{{ mark.digit }}</span>
+        } @else {
+          <span class="box" [style.grid-row]="mark.row" [style.grid-column]="mark.col"></span>
+        }
+      }
+    }
+  }
+
+  @if (pictures()) {
+    @for (step of layout().pictures; track step.place) {
+      <div class="pics" [style.grid-row]="step.row + ' / span 2'" [style.grid-column]="step.col + ' / -1'">
+        <app-place-group [place]="step.place" [count]="step.top" [fit]="true" />
+        @if (step.bottom !== null) {
+          <svg class="plus" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="signPaths.plus" /></svg>
+          <app-place-group [place]="step.place" [count]="step.bottom" [fit]="true" />
+        }
+      </div>
+    }
+  }
+
+  <svg class="arrows" [attr.viewBox]="viewBox()" preserveAspectRatio="none" aria-hidden="true">
+    @for (d of layout().arrows; track $index) {
+      <path [attr.d]="d" />
+    }
+    @for (d of layout().stepArrows; track $index) {
+      <path class="step" [attr.d]="d" />
+    }
+  </svg>
+</div>

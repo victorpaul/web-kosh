@@ -1,0 +1,37 @@
+<app-worksheet-layout titleKey="ruler.title" taglineKey="ruler.tagline" [stacked]="true">
+  <ng-container ngProjectAs="[rail]">
+    <app-rail-group titleKey="m.operations" hintKey="ruler.opsHint">
+      <app-toggle-group [options]="opOptions" [selected]="state.ops" (selectedChange)="setOps($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="ruler.heroes" hintKey="ruler.heroesHint">
+      <app-toggle-group [options]="heroOptions()" [selected]="state.heroes" [min]="0" (selectedChange)="setHeroes($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="m.sheet" hintKey="ruler.rowsHint">
+      <app-number-stepper captionKey="ruler.rows" [value]="state.rows" [min]="1" [max]="maxRows(state.example)" (valueChange)="setRows($event)" />
+      <app-number-stepper captionKey="ruler.max" [value]="state.max" [min]="minRuler" [max]="maxRuler" (valueChange)="setMax($event)" />
+      <app-check-option labelKey="ruler.example" [checked]="state.example" (checkedChange)="setExample($event)" />
+      <app-check-option labelKey="c.doneBox" [checked]="state.done" (checkedChange)="setDone($event)" />
+    </app-rail-group>
+
+    <app-sheet-actions [name]="state.name" [showGenerate]="true" hintKey="learn.printerHint" (generate)="regenerate()" (nameChange)="setName($event)" (save)="save()" />
+
+    <app-rail-group titleKey="m.saved">
+      <app-saved-list [store]="store" [nameOf]="nameOf" (opened)="open($event)" />
+    </app-rail-group>
+  </ng-container>
+
+  @for (entry of pages(); track entry.op) {
+    <app-page-sheet [how]="howKey(entry.op) | t" [done]="state.done">
+      @if (state.example) {
+        <app-ruler-row class="example" [op]="entry.op" [task]="entry.page.example" [max]="state.max" [hero]="heroOf(entry.page, 0)" [example]="true" />
+      }
+      <div class="rows">
+        @for (task of entry.page.tasks; track $index) {
+          <app-ruler-row [op]="entry.op" [task]="task" [max]="state.max" [hero]="heroOf(entry.page, $index + 1)" [height]="rowHeight()" />
+        }
+      </div>
+    </app-page-sheet>
+  }
+</app-worksheet-layout>

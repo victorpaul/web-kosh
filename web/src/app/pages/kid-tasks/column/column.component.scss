@@ -1,0 +1,56 @@
+.empty {
+  color: var(--pencil);
+  font-size: 15px;
+  padding: 40px 0;
+}
+
+/* the page's squared paper (`.squared`, global); tasks sit on it in slots of whole squares */
+.paper {
+  flex: none;
+  width: calc(var(--cell) * var(--grid-cols));
+  height: calc(var(--cell) * var(--grid-rows));
+  margin: 0 auto;
+}
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), calc(var(--cell) * var(--slot-w)));
+  grid-auto-rows: calc(var(--cell) * var(--slot-h));
+  column-gap: calc(var(--cell) * var(--col-gap));
+  row-gap: calc(var(--cell) * var(--row-gap));
+  padding-left: calc(var(--cell) * var(--pad-left));
+}
+/* at the right of its slot, so the ones line up down the page */
+app-column-task {
+  justify-self: end;
+  align-self: start;
+}
+
+/* the friendly look: one card per task, the animal in its corner (sizes from `card-layout.ts`) */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--card-h);
+  gap: 4mm;
+}
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4mm 0 3mm;
+  border: 0.5mm solid #9fb0c8;
+  border-radius: 3mm;
+
+  &.plain {
+    justify-content: center;
+  }
+  app-column-task {
+    align-self: center;
+  }
+}
+.animal {
+  align-self: flex-start;
+  margin-top: 2.5mm;
+  font-size: var(--animal);
+  /* emoji are drawn taller than the font size */
+  line-height: 1.3;
+}

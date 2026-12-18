@@ -1,0 +1,19 @@
+/* every row is a card, so a ruler clearly belongs to the sum above it */
+app-ruler-row {
+  outline: 0.5mm solid #9fb0c8;
+  border-radius: 1mm;
+}
+/* the worked example is tinted, like the one of "Learn column adding" */
+.example {
+  flex: none;
+  margin-bottom: 4mm;
+  --example-ground: #f3f7fd;
+  background: var(--example-ground);
+}
+.rows {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}

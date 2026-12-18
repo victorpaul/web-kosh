@@ -5,6 +5,10 @@
         <a routerLink="/">{{ 'nav.me' | t }}</a>
       </li>
       <li routerLinkActive="active"><a routerLink="/kid-tasks">{{ 'nav.kids' | t }}</a></li>
+      <!-- one tab per app of mine, all rendered by the project page from public/data/projects.json -->
+      <li routerLinkActive="active"><a routerLink="/apps/chalk-watch">{{ 'nav.chalkWatch' | t }}</a></li>
+      <li routerLinkActive="active"><a routerLink="/apps/namapi">{{ 'nav.namapi' | t }}</a></li>
+      <li routerLinkActive="active"><a routerLink="/apps/owl">{{ 'nav.owl' | t }}</a></li>
     </ul>
   </nav>
   <div class="controls">

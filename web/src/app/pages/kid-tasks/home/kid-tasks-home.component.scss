@@ -37,12 +37,12 @@
   }
 }
 
-/* ---------- right: the worksheets, 3 × 2, filling the screen ---------- */
+/* ---------- right: the worksheets, 5 × 2, filling the screen ---------- */
 .cards {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 18px;
   padding: 24px;
@@ -85,8 +85,8 @@ a.card {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
-/* short screens (e.g. 1280×720): 3 lines, still ending on a whole line */
-@media (max-height: 820px) and (min-width: 1101px) {
+/* short screens: 3 lines, still ending on a whole line */
+@media (max-height: 820px) and (min-width: 1800px) {
   .card p {
     -webkit-line-clamp: 3;
   }
@@ -100,7 +100,7 @@ a.card {
 }
 
 /* ---------- smaller screens: the grid can't fit one screen any more, so the page scrolls ---------- */
-@media (max-width: 1100px), (max-height: 600px) {
+@media (max-width: 1799px), (max-height: 600px) {
   .layout {
     height: auto;
     min-height: 100vh;
@@ -110,8 +110,13 @@ a.card {
     -webkit-line-clamp: unset;
   }
   .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
+  }
+}
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {
@@ -290,6 +295,26 @@ a.card {
     }
   }
 }
+.peek.ruler svg {
+  max-height: 62px;
+
+  .axis,
+  .jumps {
+    fill: none;
+    stroke: #16243c;
+    stroke-width: 0.05;
+    stroke-linecap: round;
+  }
+  .jumps {
+    stroke: #de6a4e;
+    stroke-width: 0.08;
+  }
+  text {
+    font: 700 0.55px var(--kid);
+    fill: #16243c;
+    text-anchor: middle;
+  }
+}
 .docrule {
   height: 1px;
   background: #c3cbd9;
@@ -299,3 +324,89 @@ a.card {
   }
 }
 
+.peek.column {
+  align-items: center;
+
+  .colsum {
+    --cell: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, var(--cell));
+    grid-auto-rows: var(--cell);
+    background-image:
+      linear-gradient(to right, #c4d2e6 1px, transparent 1px),
+      linear-gradient(to bottom, #c4d2e6 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    box-shadow: inset -1px -1px 0 #c4d2e6;
+    font-family: var(--kid);
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1;
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .under {
+      border-bottom: 1.6px solid #16243c;
+    }
+    .carry {
+      font-size: 11px;
+      color: #de6a4e;
+    }
+    .pencil {
+      color: #8c97a8;
+    }
+  }
+}
+.peek.learn {
+  flex-direction: row;
+  justify-content: center;
+  gap: 14px;
+
+  .arrow {
+    color: #de6a4e;
+    font-size: 13px;
+  }
+  .slot {
+    margin: 3px;
+    border: 1.2px dashed #7d93b8;
+    border-radius: 2px;
+  }
+  /* 43 and 5 as sticks and dots, on the rows of the digits */
+  .dots {
+    display: grid;
+    grid-template-rows: repeat(2, 18px);
+    margin-top: 18px;
+    align-items: center;
+
+    > span:not(.lower) {
+      grid-row: 1;
+    }
+    .lower {
+      grid-row: 2;
+      grid-column: 2;
+    }
+  }
+  .sticks,
+  .ones {
+    display: flex;
+    gap: 3px;
+  }
+  .sticks i {
+    width: 3px;
+    height: 13px;
+    border-radius: 1px;
+    background: #2f6fd8;
+  }
+  .ones {
+    margin-left: 6px;
+
+    i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #de6a4e;
+    }
+  }
+}

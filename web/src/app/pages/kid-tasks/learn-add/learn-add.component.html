@@ -1,0 +1,34 @@
+<app-worksheet-layout titleKey="learn.title" taglineKey="learn.tagline">
+  <ng-container ngProjectAs="[rail]">
+    <app-rail-group titleKey="learn.numbers" hintKey="learn.levelHint">
+      <app-level-picker [level]="state.level" titlePrefix="learn.level." (picked)="setLevel($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="learn.help" hintKey="learn.helpHint">
+      <app-check-option labelKey="learn.opt.example" [checked]="state.example" (checkedChange)="setHelp('example', $event)" />
+      <app-check-option labelKey="learn.opt.pictures" [checked]="state.pictures" (checkedChange)="setHelp('pictures', $event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="m.sheet">
+      <app-check-option labelKey="c.doneBox" [checked]="state.done" (checkedChange)="setDone($event)" />
+    </app-rail-group>
+
+    <app-sheet-actions [name]="state.name" [showGenerate]="true" printKey="common.print" hintKey="learn.printerHint" (generate)="regenerate()" (nameChange)="setName($event)" (save)="save()" />
+
+    <app-rail-group titleKey="m.saved">
+      <app-saved-list [store]="store" [nameOf]="nameOf" (opened)="open($event)" />
+    </app-rail-group>
+  </ng-container>
+
+  <!-- no instruction line: the child can hardly read yet, the cards show the way -->
+  <app-page-sheet how="" [done]="state.done">
+    <div class="strips" [style.--cell]="cellMm() + 'mm'">
+      @for (strip of strips(); track $index) {
+        @if (!$first) {
+          <span class="divider" aria-hidden="true"></span>
+        }
+        <app-step-strip [task]="strip.task" [filled]="strip.filled" [pictures]="state.pictures" />
+      }
+    </div>
+  </app-page-sheet>
+</app-worksheet-layout>

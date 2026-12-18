@@ -1,0 +1,29 @@
+<!-- same shape as the home page: the summary column on the left, the content on the right -->
+@let s = state();
+@switch (s.status) {
+  @case ("ready") {
+    <div class="layout">
+      <aside class="summary">
+        <app-project-summary [project]="s.project" />
+      </aside>
+
+      <main class="content">
+        @for (section of s.project.sections; track $index) {
+          <app-project-section [section]="section" />
+        }
+        @if (s.project.images?.length) {
+          <section class="screenshots">
+            <h2>{{ "project.screenshots" | t }}</h2>
+            <app-image-gallery [images]="s.project.images!" [alt]="s.project.name" />
+          </section>
+        }
+      </main>
+    </div>
+  }
+  @case ("missing") {
+    <p class="message">{{ "project.missing" | t }}</p>
+  }
+  @default {
+    <p class="message">{{ "project.loading" | t }}</p>
+  }
+}

@@ -1,0 +1,12 @@
+/* the example and the child's strip side by side, so each empty card sits next to the one it copies */
+.strips {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  padding-top: 4mm;
+}
+/* the example and the child's strip are clearly two things */
+.divider {
+  align-self: stretch;
+  border-left: 0.8mm solid #9fb0c8;
+}

@@ -1,0 +1,54 @@
+@let row = layout();
+<svg
+  [class.example]="example()"
+  [attr.viewBox]="'0 0 ' + width + ' ' + row.height"
+  [style.width.mm]="width"
+  aria-hidden="true"
+>
+  <!-- the sum -->
+  <text class="number first" [attr.x]="sumX.a" [attr.y]="row.sumY">{{ task().a }}</text>
+  <text class="number" [attr.x]="sumX.op" [attr.y]="row.sumY">{{ sign() }}</text>
+  <text class="number second" [attr.x]="sumX.b" [attr.y]="row.sumY">{{ task().b }}</text>
+  <text class="number" [attr.x]="sumX.equals" [attr.y]="row.sumY">=</text>
+  <rect
+    class="answer"
+    [attr.x]="sumX.answer - box.width / 2"
+    [attr.y]="row.sumY - box.height / 2"
+    [attr.width]="box.width"
+    [attr.height]="box.height"
+    rx="1.5"
+  />
+
+  @if (cast(); as hero) {
+    <text class="hero" [attr.transform]="place(sumX.hero, row.sumY, hero.looksLeft)">{{ hero.emoji }}</text>
+    <text class="treat" [attr.x]="sumX.treat" [attr.y]="row.sumY">{{ hero.treat }}</text>
+  }
+
+  <!-- the ruler -->
+  <rect class="ruler" [attr.x]="row.ruler.x" [attr.y]="row.edge" [attr.width]="row.ruler.width" [attr.height]="row.ruler.height" rx="0.8" />
+  <path class="mark small" [attr.d]="row.smallMarks" />
+  @for (tick of row.ticks; track tick.value) {
+    <path class="mark" [attr.d]="tick.path" />
+    <text class="label" [attr.x]="tick.x" [attr.y]="row.labelY">{{ tick.value }}</text>
+  }
+
+  @if (row.guides; as guides) {
+    <!-- the first number and its place -->
+    <circle class="line start" [attr.cx]="sumX.a" [attr.cy]="row.sumY" [attr.r]="firstNumberRadius" />
+    <path class="line start" [attr.d]="guides.startLine" />
+    <circle class="line start" [attr.cx]="guides.startX" [attr.cy]="row.labelY" r="4.2" />
+    @if (cast(); as hero) {
+      <text class="hero small" [attr.transform]="place(guides.hero.x, guides.hero.y, hero.looksLeft && mirroredOnRuler())">{{ hero.emoji }}</text>
+    }
+    <!-- the second number, jump by jump -->
+    <path class="line jump" [attr.d]="guides.jumpLines" />
+    @for (jump of guides.jumps; track jump.x) {
+      <path class="line jump" [attr.d]="jump.path" />
+    }
+    <!-- the result and its place; the gap makes its line pass over the jumps' line -->
+    <path class="gap" [attr.d]="guides.resultLine" />
+    <path class="line result" [attr.d]="guides.resultLine + guides.resultArrow" />
+    <rect class="line result" [attr.x]="guides.resultX - 4.2" [attr.y]="row.labelY - 4" width="8.4" height="8" rx="1" />
+    <text class="number landed" [attr.x]="sumX.answer" [attr.y]="row.sumY">{{ result() }}</text>
+  }
+</svg>

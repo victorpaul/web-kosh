@@ -29,6 +29,57 @@
       <span class="go">{{ 'kids.math.go' | t }}</span>
     </a>
 
+    <a class="card" routerLink="number-line">
+      <h2>{{ 'kids.ruler.title' | t }}</h2>
+      <div class="peek ruler">
+        <!-- 2 + 3: three jumps along the ruler, landing on 5 -->
+        <div class="sum"><span>2 + 3 =</span><span class="box"></span></div>
+        <svg viewBox="-0.4 -1.1 6.8 2.1" aria-hidden="true">
+          <path class="axis" d="M0 0H6M0 -.2V.2M1 -.2V.2M2 -.2V.2M3 -.2V.2M4 -.2V.2M5 -.2V.2M6 -.2V.2" />
+          <path class="jumps" d="M2 -.25Q2.5 -1.5 3 -.25Q3.5 -1.5 4 -.25Q4.5 -1.5 5 -.25" />
+          @for (n of rulerNumbers; track n) {
+            <text [attr.x]="n" y="0.85">{{ n }}</text>
+          }
+        </svg>
+      </div>
+      <p>{{ 'kids.ruler.text' | t }}</p>
+      <span class="go">{{ 'kids.ruler.go' | t }}</span>
+    </a>
+
+    <a class="card" routerLink="learn-add">
+      <h2>{{ 'kids.learn.title' | t }}</h2>
+      <div class="peek column learn">
+        <!-- 43 + 5 with the "start here" arrow, answer boxes and counting dots -->
+        <div class="colsum">
+          <span></span><span></span><span class="arrow">↓</span>
+          <span></span><span>4</span><span>3</span>
+          <span class="under">+</span><span class="under"></span><span class="under">5</span>
+          <span></span><span class="slot"></span><span class="slot"></span>
+        </div>
+        <div class="dots">
+          <span class="sticks"><i></i><i></i><i></i><i></i></span><span class="ones"><i></i><i></i><i></i></span>
+          <span class="ones lower"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <p>{{ 'kids.learn.text' | t }}</p>
+      <span class="go">{{ 'kids.learn.go' | t }}</span>
+    </a>
+
+    <a class="card" routerLink="column">
+      <h2>{{ 'kids.column.title' | t }}</h2>
+      <div class="peek column">
+        <!-- 47 + 35 on squared paper: the carried 1 and the answer written in pencil -->
+        <div class="colsum">
+          <span></span><span class="carry">1</span><span></span>
+          <span></span><span>4</span><span>7</span>
+          <span class="under">+</span><span class="under">3</span><span class="under">5</span>
+          <span></span><span class="pencil">8</span><span class="pencil">2</span>
+        </div>
+      </div>
+      <p>{{ 'kids.column.text' | t }}</p>
+      <span class="go">{{ 'kids.column.go' | t }}</span>
+    </a>
+
     <a class="card" routerLink="colors">
       <h2>{{ 'kids.colors.title' | t }}</h2>
       <div class="peek">

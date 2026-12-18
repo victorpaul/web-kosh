@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+/* one grid of squares for the whole strip; the cards are framed squared patches on it */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(var(--w), var(--cell));
+  grid-template-rows: repeat(var(--h), var(--cell));
+  font-family: var(--kid);
+  font-size: calc(var(--cell) * 0.8);
+  font-weight: 700;
+  line-height: 1;
+  color: #16243c;
+}
+.frame {
+  grid-column: 1 / -1;
+  outline: 0.5mm solid #9fb0c8;
+  border-radius: 1mm;
+  background-color: #fff;
+}
+/* the example is tinted a little: "look here" */
+.example .frame {
+  background-color: #f3f7fd;
+}
+.digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.written {
+  color: #de6a4e;
+}
+.box {
+  margin: 12%;
+  border: 0.4mm dashed #7d93b8;
+  border-radius: 1mm;
+}
+.sign {
+  width: 70%;
+  height: 70%;
+  place-self: center;
+
+  path {
+    fill: none;
+    stroke: #16243c;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+}
+/* the step's digits as sticks or dots: "● ● + ●", low in the card so the step arrow passes above them */
+.pics {
+  align-self: end;
+  padding-bottom: calc(var(--cell) * 0.15);
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding-left: calc(var(--cell) * 0.15);
+
+  .plus {
+    width: 3.5mm;
+    height: 3.5mm;
+    flex: none;
+
+    path {
+      fill: none;
+      stroke: #16243c;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+  }
+}
+.arrows {
+  grid-area: 1 / 1 / -1 / -1;
+  width: 100%;
+  height: 100%;
+
+  path {
+    fill: none;
+    stroke: #5b7299;
+    stroke-width: 0.07;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* the step arrows take the colour of the highlighted column they come from */
+  .step {
+    stroke: #d29a12;
+  }
+}

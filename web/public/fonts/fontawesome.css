@@ -51,3 +51,37 @@
 .fa-github:before {
   content: "\f09b";
 }
+
+/* Platform icons (project pages) */
+.fa-android:before {
+  content: "\f17b";
+}
+
+.fa-apple:before {
+  content: "\f179";
+}
+
+.fa-windows:before {
+  content: "\f17a";
+}
+
+.fa-telegram:before {
+  content: "\f2c6";
+}
+
+.fa-raspberry-pi:before {
+  content: "\f7bb";
+}
+
+/* Solid icons */
+.fa-globe:before {
+  content: "\f0ac";
+}
+
+.fa-clock:before {
+  content: "\f017";
+}
+
+.fa-arrow-up-right-from-square:before {
+  content: "\f08e";
+}

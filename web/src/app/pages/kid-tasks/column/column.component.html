@@ -1,0 +1,76 @@
+<app-worksheet-layout titleKey="col.title" taglineKey="col.tagline" [stacked]="true">
+  <ng-container ngProjectAs="[rail]">
+    <app-rail-group titleKey="col.operations" [hintKey]="state.twoDigits ? 'col.levelHint2' : 'col.levelHint'">
+      <div class="taskrows">
+        @for (op of ops; track op) {
+          <app-task-row
+            [label]="'col.op.' + op | t"
+            [hint]="aboutKey(op) | t"
+            [on]="state.ops[op].on"
+            [level]="state.ops[op].level"
+            titlePrefix="common.level."
+            (toggled)="toggleOp(op)"
+            (levelPicked)="setLevel(op, $event)"
+          />
+        }
+      </div>
+      <app-check-option labelKey="col.twoDigits" [checked]="state.twoDigits" (checkedChange)="setOption('twoDigits', $event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="m.sheet">
+      <app-number-stepper captionKey="col.count" [value]="state.count" [min]="1" [max]="maxCount" (valueChange)="setCount($event)" />
+      @for (capped of cappedOps(); track capped.op) {
+        <p class="hint">{{ 'col.capped' | t: { op: ('col.op.' + capped.op | t), n: capped.n } }}</p>
+      }
+      <app-check-option labelKey="col.cards" [checked]="state.cards" (checkedChange)="setOption('cards', $event)" />
+      @if (state.cards) {
+        <app-check-option labelKey="col.animals" [checked]="state.animals" (checkedChange)="setOption('animals', $event)" />
+      }
+      <app-check-option labelKey="c.doneBox" [checked]="state.done" (checkedChange)="setDone($event)" />
+    </app-rail-group>
+
+    <app-sheet-actions [name]="state.name" [showGenerate]="true" hintKey="a.printerHint" (generate)="regenerate()" (nameChange)="setName($event)" (save)="save()" />
+
+    <app-rail-group titleKey="m.saved">
+      <app-saved-list [store]="store" [nameOf]="nameOf" (opened)="open($event)" />
+    </app-rail-group>
+  </ng-container>
+
+  @for (op of activeOps(); track op) {
+    <app-page-sheet [how]="howKey(op) | t" [done]="state.done">
+      @if (state.cards) {
+        @let cardsGrid = cardGrid(op);
+        <div class="cards" [style.--cols]="cardsGrid.cols" [style.--cell]="cardsGrid.cell + 'mm'" [style.--card-h]="cardsGrid.cardHeight + 'mm'" [style.--animal]="cardsGrid.animal + 'mm'">
+          @for (task of tasksOf(op); track $index) {
+            <div class="card" [class.plain]="!state.animals">
+              @if (state.animals) {
+                <span class="animal" aria-hidden="true">{{ animalOf(op, $index) }}</span>
+              }
+              <app-column-task [op]="op" [task]="task" [squares]="true" [answerCells]="answerCells(op, task)" [carryBoxes]="carries(op)" />
+            </div>
+          }
+        </div>
+      } @else {
+        @let layoutGrid = grid(op);
+        <!-- squared paper; everything inside is measured in squares so it lands on the grid lines -->
+        <div class="paper squared" [style.--cell]="cellMm + 'mm'" [style.--grid-cols]="gridCols" [style.--grid-rows]="gridRows">
+          <div
+            class="tasks"
+            [style.--slot-w]="layoutGrid.slotWidth"
+            [style.--slot-h]="layoutGrid.slotHeight"
+            [style.--cols]="layoutGrid.cols"
+            [style.--col-gap]="layoutGrid.colGap"
+            [style.--row-gap]="layoutGrid.rowGap"
+            [style.--pad-left]="layoutGrid.padLeft"
+          >
+            @for (task of tasksOf(op); track $index) {
+              <app-column-task [op]="op" [task]="task" />
+            }
+          </div>
+        </div>
+      }
+    </app-page-sheet>
+  } @empty {
+    <p class="empty">{{ 'col.noOps' | t }}</p>
+  }
+</app-worksheet-layout>

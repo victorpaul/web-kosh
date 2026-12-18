@@ -40,7 +40,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageSheetComponent {
-  /* already translated */
+  /* already translated; empty for a wordless sheet */
   readonly how = input('');
   readonly note = input('');
   readonly done = input(false);
