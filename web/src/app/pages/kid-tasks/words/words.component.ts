@@ -13,21 +13,19 @@ import { ToggleGroupComponent, ToggleOption } from '../components/toggle-group/t
 import { SheetActionsComponent } from '../components/sheet-actions/sheet-actions.component';
 import { VOCABULARY, VOCABULARY_SETS } from './vocabulary';
 import {
-  DEFAULT_WORDS, MAX_LENGTH, MAX_WORDS, MIN_LENGTH, MIN_WORDS, WordsPage, candidates, makePage,
+  DEFAULT_WORDS, MAX_LENGTH, MAX_WORDS, MIN_LENGTH, MIN_WORDS, SYLLABLE_CHOICES, WordFilter, WordsPage, candidates, firstLetters, makePage,
 } from './words.model';
 
 const KEY = 'worksheet-press-words-v1';
 const MAX_SHEETS = 4;
+/* the sets there were before words could be picked by syllables */
+const FIRST_SETS = VOCABULARY_SETS.slice(0, VOCABULARY_SETS.indexOf('home') + 1);
 const PICS = new Map(VOCABULARY.map((v) => [v.key, v.pic]));
 
-interface WordsSheet {
+interface WordsSheet extends WordFilter {
   name: string;
   /* words to join on each sheet */
   count: number;
-  minLength: number;
-  maxLength: number;
-  /* picture sets to draw words from (same names as the math picture sets) */
-  sets: string[];
   caps: boolean;
   sheets: number;
   done: boolean;
@@ -76,10 +74,43 @@ export class WordsComponent {
   available(): number {
     return this.pool().length;
   }
+  readonly syllableOptions: ToggleOption[] = SYLLABLE_CHOICES.map((n) => ({
+    value: String(n),
+    label: n === SYLLABLE_CHOICES.length ? `${n}+` : String(n),
+  }));
+  chosenSyllables(): string[] {
+    return this.state.syllables.map(String);
+  }
+  letterOptions(): ToggleOption[] {
+    return firstLetters((k) => this.word(k), this.i18n.lang(), this.state).map(({ letter, count }) => ({
+      value: letter,
+      label: `${letter.toUpperCase()} ${count}`,
+    }));
+  }
 
   /* ---------- actions ---------- */
   setCount(count: number): void {
     this.state.count = count;
+    this.syncPages();
+  }
+  setSyllables(syllables: string[]): void {
+    this.state.syllables = syllables.map(Number);
+    this.syncPages();
+  }
+  setLetters(letters: string[]): void {
+    this.state.letters = letters;
+    this.syncPages();
+  }
+  setPart(part: string): void {
+    this.state.part = part;
+    this.syncPages();
+  }
+  /* йо and ьо exist only in Ukrainian words */
+  hasSoftO(): boolean {
+    return this.i18n.lang() === 'uk';
+  }
+  setNoSoftO(on: boolean): void {
+    this.state.noSoftO = on;
     this.syncPages();
   }
   setMinLength(length: number): void {
@@ -128,9 +159,9 @@ export class WordsComponent {
   }
 
   private pool(): string[] {
-    return candidates((k) => this.word(k), this.state.minLength, this.state.maxLength, this.state.sets);
+    return candidates((k) => this.word(k), this.i18n.lang(), this.state);
   }
-  /* keeps pages that still fit the settings (count and word lengths), makes the missing ones */
+  /* keeps pages that still fit the settings, makes the missing ones */
   private syncPages(): void {
     const s = this.state;
     const pool = this.pool();
@@ -139,7 +170,7 @@ export class WordsComponent {
       p.words.length === want &&
       p.words.every((k) => PICS.has(k) && pool.includes(k));
     const keep = s.pages.filter(fits).slice(0, s.sheets);
-    while (keep.length < s.sheets) keep.push(makePage(pool, want));
+    while (keep.length < s.sheets) keep.push(makePage(pool, want, keep.flatMap((p) => p.words)));
     s.pages = keep;
     this.persist();
   }
@@ -147,6 +178,10 @@ export class WordsComponent {
     const s: WordsSheet = {
       name: this.i18n.t('wp.defaultTitle'),
       count: DEFAULT_WORDS,
+      syllables: [...SYLLABLE_CHOICES],
+      letters: [],
+      part: '',
+      noSoftO: false,
       minLength: 3,
       maxLength: 6,
       caps: false,
@@ -156,8 +191,10 @@ export class WordsComponent {
       pages: [],
       ...raw,
     };
+    /* a sheet saved with every set there was then also gets the sets added later */
+    if (!raw.syllables && FIRST_SETS.every((set) => s.sets.includes(set))) s.sets = [...VOCABULARY_SETS];
     /* sheets saved before picture sets existed (or with a set that is gone) get every set */
-    s.sets = (s.sets ?? []).filter((set) => (VOCABULARY_SETS as readonly string[]).includes(set));
+    s.sets = s.sets.filter((set) => (VOCABULARY_SETS as readonly string[]).includes(set));
     if (!s.sets.length) s.sets = [...VOCABULARY_SETS];
     return s;
   }

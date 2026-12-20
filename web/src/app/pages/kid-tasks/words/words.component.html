@@ -2,16 +2,32 @@
   <ng-container ngProjectAs="[rail]">
     <app-rail-group titleKey="wp.count">
       <app-number-stepper [label]="'wp.count' | t" [value]="state.count" [min]="limits.minWords" [max]="limits.maxWords" (valueChange)="setCount($event)" />
+      <p class="hint">{{ 'wp.available' | t: { n: available() } }}</p>
+      @if (available() < state.count) {
+        <p class="hint warn">{{ 'wp.fewWords' | t: { n: available(), want: state.count } }}</p>
+      }
     </app-rail-group>
 
-    <app-rail-group titleKey="wp.length" hintKey="wp.lengthHint" [hintParams]="{ n: available() }">
+    <app-rail-group titleKey="wp.syllables">
+      <app-toggle-group [options]="syllableOptions" [selected]="chosenSyllables()" (selectedChange)="setSyllables($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="wp.letters" hintKey="wp.lettersHint">
+      <app-toggle-group [options]="letterOptions()" [selected]="state.letters" [min]="0" (selectedChange)="setLetters($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="wp.part">
+      <input #part class="field" type="text" [value]="state.part" [placeholder]="'wp.partPlaceholder' | t" [attr.aria-label]="'wp.part' | t" (input)="setPart(part.value)" />
+      @if (hasSoftO()) {
+        <app-check-option labelKey="wp.noSoftO" [checked]="state.noSoftO" (checkedChange)="setNoSoftO($event)" />
+      }
+    </app-rail-group>
+
+    <app-rail-group titleKey="wp.length">
       <div class="row2">
         <app-number-stepper captionKey="m.min" [value]="state.minLength" [min]="limits.minLength" [max]="limits.maxLength" (valueChange)="setMinLength($event)" />
         <app-number-stepper captionKey="m.max" [value]="state.maxLength" [min]="limits.minLength" [max]="limits.maxLength" (valueChange)="setMaxLength($event)" />
       </div>
-      @if (available() < state.count) {
-        <p class="hint warn">{{ 'wp.fewWords' | t: { n: available(), want: state.count } }}</p>
-      }
     </app-rail-group>
 
     <app-rail-group titleKey="wp.sets">

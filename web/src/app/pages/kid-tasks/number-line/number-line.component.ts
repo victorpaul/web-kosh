@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { WorksheetLayoutComponent } from '../components/worksheet-layout/worksheet-layout.component';
 import { SavedListComponent } from '../components/saved-list/saved-list.component';
 import { PageSheetComponent } from '../components/page-sheet/page-sheet.component';
@@ -22,7 +21,7 @@ const KEY = 'worksheet-press-number-line-v1';
   selector: 'app-number-line',
   standalone: true,
   imports: [
-    TranslatePipe, WorksheetLayoutComponent, SavedListComponent, PageSheetComponent, NumberStepperComponent, RailGroupComponent,
+    WorksheetLayoutComponent, SavedListComponent, PageSheetComponent, NumberStepperComponent, RailGroupComponent,
     CheckOptionComponent, ToggleGroupComponent, SheetActionsComponent, RulerRowComponent,
   ],
   templateUrl: './number-line.component.html',

@@ -191,8 +191,12 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   look-alikes (🐔/🐓, 🧸 vs 🐻, 🍬/🍭, 🌳/🌲…) and keep every word unique per
   language, or a sheet can have two right answers. Length filters count
   letters only and use the current language; after a language switch only
-  pages that no longer fit are regenerated. Every picture has a `set` (same
-  names as the math picture sets, plus `home`); the sheet uses only enabled sets.
+  pages that no longer fit are regenerated. Every picture has a `set` (the
+  math picture sets, plus ones used only here); the sheet uses only enabled sets. Look at a new picture as Windows
+  draws it before adding it (the milk glass looks empty, the sponge like a potato). Words are also picked by syllables
+  (1 · 2 · 3 · 4+), first letter and a part the word contains; a checkbox leaves out words with йо/ьо (`WordFilter`). Ukrainian syllables are counted from the vowels,
+  English ones are given per word (`enSyllables`). The part is any letters in a row, not checked against syllable
+  borders. Sheets printed together repeat a word only when there are no new ones left.
 - Column math: one page per operation (+, −, ×), each with a level 1–3 (1 no
   carrying/borrowing, 2 with it, 3 bigger numbers: 2+ carries, borrowing across
   a zero, × a 2-digit number with two partial rows). Tasks are digits on squared
