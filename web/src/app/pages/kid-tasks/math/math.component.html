@@ -56,17 +56,6 @@
 
   <div class="sheet">
     <div class="tasks">
-      @if (hasCompare()) {
-        <p class="howto">
-          @for (part of compareHowParts(); track $index) {
-            @if (part.sign) {
-              <strong>{{ part.text }}</strong>
-            } @else {
-              {{ part.text }}
-            }
-          }
-        </p>
-      }
       <div class="band" [class.tight]="state.cols > 1" [style.grid-template-columns]="'repeat(' + state.cols + ', minmax(0, 1fr))'">
         @for (task of state.tasks; track $index; let i = $index) {
           <div

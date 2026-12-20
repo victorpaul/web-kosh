@@ -33,7 +33,7 @@
   </ng-container>
 
   @for (task of activeTasks(); track task) {
-    <app-page-sheet [how]="howKey(task) | t" [done]="state.done">
+    <app-page-sheet [done]="state.done">
         @switch (task) {
           @case ('match') {
             @for (block of page('match').blocks; track $index; let bi = $index) {

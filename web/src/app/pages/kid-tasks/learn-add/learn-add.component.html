@@ -20,8 +20,7 @@
     </app-rail-group>
   </ng-container>
 
-  <!-- no instruction line: the child can hardly read yet, the cards show the way -->
-  <app-page-sheet how="" [done]="state.done">
+  <app-page-sheet [done]="state.done">
     <div class="strips" [style.--cell]="cellMm() + 'mm'">
       @for (strip of strips(); track $index) {
         @if (!$first) {

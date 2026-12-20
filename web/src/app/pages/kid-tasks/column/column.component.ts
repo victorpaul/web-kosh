@@ -71,10 +71,6 @@ export class ColumnComponent {
   aboutKey(op: ColumnOp): string {
     return (this.state.twoDigits ? 'col.about2.' : 'col.about.') + op;
   }
-  howKey(op: ColumnOp): string {
-    const levelKey = `col.how.${op}.${this.state.ops[op].level}`;
-    return this.i18n.has(levelKey) ? levelKey : `col.how.${op}`;
-  }
   /* operations whose page got fewer tasks than asked: it is full, or the level has no more different ones */
   cappedOps(): { op: ColumnOp; n: number }[] {
     return this.activeOps()

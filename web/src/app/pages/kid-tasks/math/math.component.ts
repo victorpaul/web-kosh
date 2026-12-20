@@ -67,14 +67,6 @@ export class MathComponent {
   needsPictures(): boolean {
     return this.state.mode !== 'numbers' && !picPool(this.state).length;
   }
-  hasCompare(): boolean {
-    return this.state.tasks.some((t) => t.op === '?');
-  }
-  /* the instruction with the three signs pulled out, so they can be printed bold in the kid font */
-  compareHowParts(): { text: string; sign: boolean }[] {
-    const marked = this.i18n.t('m.compareHow', { lt: '\u0001<\u0001', gt: '\u0001>\u0001', eq: '\u0001=\u0001' });
-    return marked.split('\u0001').map((text, i) => ({ text, sign: i % 2 === 1 }));
-  }
   counterSize(t: MathTask): string {
     return `${counterSizeMm(this.state, t)}mm`;
   }

@@ -23,7 +23,7 @@
   </ng-container>
 
   @for (entry of pages(); track entry.op) {
-    <app-page-sheet [how]="howKey(entry.op) | t" [done]="state.done">
+    <app-page-sheet [done]="state.done">
       @if (state.example) {
         <app-ruler-row class="example" [op]="entry.op" [task]="entry.page.example" [max]="state.max" [hero]="heroOf(entry.page, 0)" [example]="true" />
       }

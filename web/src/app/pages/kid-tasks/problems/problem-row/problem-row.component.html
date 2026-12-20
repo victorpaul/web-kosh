@@ -1,0 +1,28 @@
+<div class="cell text">{{ text() }}</div>
+<div class="cell type">
+  {{ 'prob.type.compound' | t }}
+  @if (icon(); as icon) {
+    <img class="icon" [src]="'/img/kid-tasks/problems/' + icon" alt="" />
+  }
+</div>
+<!-- the whole cell is notebook squares; everything in it takes whole squares -->
+<div class="solution squared" [style.--rows]="gridRows()">
+  <div class="record">
+    @if (example()) {
+      <div class="lines">
+        <span>{{ label('a') }} — {{ problem().a }} {{ unit() }}</span>
+        <span>{{ label('b') }} — {{ problem().b }} {{ unit() }}</span>
+        <span>{{ label('c') }} — ?</span>
+      </div>
+      <!-- the brace joins the three parts to the whole -->
+      <svg class="brace" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 2Q5 2 5 10V42Q5 50 10 50Q5 50 5 58V90Q5 98 0 98" />
+      </svg>
+      <span class="total">{{ problem().total }} {{ unit() }}</span>
+    }
+  </div>
+  @for (way of ['prob.way.1', 'prob.way.2']; track way) {
+    <div class="way"><span>{{ way | t }}</span></div>
+    <div class="room"></div>
+  }
+</div>

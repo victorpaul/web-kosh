@@ -1,0 +1,32 @@
+<app-worksheet-layout titleKey="prob.title" taglineKey="prob.tagline">
+  <ng-container ngProjectAs="[rail]">
+    <app-rail-group titleKey="prob.level" [hintKey]="'prob.levelHint.' + state.level">
+      <app-level-picker [level]="state.level" titlePrefix="common.level." (picked)="setLevel($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="prob.themes" hintKey="prob.themesHint">
+      <app-toggle-group [options]="themeOptions()" [selected]="state.themes" minMessageKey="prob.minThemes" (selectedChange)="setThemes($event)" />
+    </app-rail-group>
+
+    <app-rail-group titleKey="m.sheet" hintKey="prob.countHint">
+      <app-number-stepper captionKey="prob.count" [value]="state.count" [min]="minCount" [max]="maxCount" (valueChange)="setCount($event)" />
+    </app-rail-group>
+
+    <app-sheet-actions [name]="state.name" [showGenerate]="true" (generate)="regenerate()" (nameChange)="setName($event)" (save)="save()" />
+
+    <app-rail-group titleKey="m.saved">
+      <app-saved-list [store]="store" [nameOf]="nameOf" (opened)="open($event)" />
+    </app-rail-group>
+  </ng-container>
+
+  <app-page-sheet>
+    <div class="table">
+      <div class="head">{{ 'prob.col.problem' | t }}</div>
+      <div class="head">{{ 'prob.col.type' | t }}</div>
+      <div class="head">{{ 'prob.col.solution' | t }}</div>
+      @for (problem of state.problems; track $index) {
+        <app-problem-row [problem]="problem" [example]="$first" [gridRows]="gridRows()" />
+      }
+    </div>
+  </app-page-sheet>
+</app-worksheet-layout>

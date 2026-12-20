@@ -387,7 +387,7 @@
     box-shadow: inset calc(var(--grid-line) * -1) calc(var(--grid-line) * -1) 0 var(--grid-color);
   }
 
-  /* `.sheet.page`: exactly one A4 page — instruction line, body, optional "Done!" box (colours, arrow paths) */
+  /* `.sheet.page`: exactly one A4 page — body, optional "Done!" box (colours, arrow paths) */
   .sheet.page {
     height: 297mm;
     padding: 12mm;
@@ -396,12 +396,6 @@
     gap: 5mm;
     overflow: hidden;
 
-    > .how {
-      font-family: var(--kid);
-      font-size: 15pt;
-      margin: 0;
-      line-height: 1.35;
-    }
     > .body {
       flex: 1;
       display: flex;

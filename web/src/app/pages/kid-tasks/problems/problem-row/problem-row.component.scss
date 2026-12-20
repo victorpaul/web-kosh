@@ -1,0 +1,85 @@
+/* the three cells sit straight in the parent's table grid */
+:host {
+  display: contents;
+}
+.cell {
+  padding: 2mm 2.5mm;
+  border-right: var(--table-line);
+  border-bottom: var(--table-line);
+  font-family: var(--kid);
+  font-size: 14pt;
+  line-height: 1.35;
+}
+/* the story's picture under the type, to cheer the child on */
+.icon {
+  display: block;
+  width: 100%;
+  height: 28mm;
+  margin-top: 4mm;
+  object-fit: contain;
+}
+/* squares start inside the table lines, so the column and every block below are whole squares */
+.solution {
+  border-right: var(--table-line);
+  border-bottom: var(--table-line);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--kid);
+}
+/* three lines of two squares each: written out in the example, empty for the child. Text sits in the lower
+   square of its line, between grid lines, like handwriting */
+.record {
+  height: calc(6 * var(--cell));
+  padding-left: var(--cell);
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5mm;
+  font-size: 14pt;
+  line-height: var(--cell);
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+
+  span {
+    padding-top: var(--cell);
+    height: calc(2 * var(--cell));
+    white-space: nowrap;
+  }
+}
+/* from the first line's square to the last one's, the whole in the middle line's square */
+.brace {
+  margin-top: var(--cell);
+  width: 3mm;
+  height: calc(5 * var(--cell));
+  fill: none;
+  stroke: #16243c;
+  stroke-width: 0.35mm;
+  vector-effect: non-scaling-stroke;
+}
+.total {
+  margin-top: calc(3 * var(--cell));
+  white-space: nowrap;
+}
+/* the label takes one row of squares; paper behind the words keeps them readable */
+.way {
+  height: var(--cell);
+  line-height: var(--cell);
+  font-size: 13pt;
+  font-style: italic;
+  text-align: center;
+
+  /* exactly inside the row, so the grid lines above and below stay whole */
+  span {
+    display: inline-block;
+    vertical-align: top;
+    height: calc(var(--cell) - var(--grid-line));
+    margin-top: var(--grid-line);
+    line-height: calc(var(--cell) - var(--grid-line));
+    padding: 0 1.5mm;
+    background: #fff;
+  }
+}
+.room {
+  height: calc(var(--rows) * var(--cell));
+}

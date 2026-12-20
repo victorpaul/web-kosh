@@ -1,0 +1,20 @@
+/* the school book's table: problem · type · solution; each row's cells come from app-problem-row */
+.table {
+  --table-line: 0.4mm solid #5b6b8c;
+  --cell: 5mm;
+  display: grid;
+  /* the solution column is 18 whole squares plus its right table line */
+  grid-template-columns: 1fr 34mm calc(18 * var(--cell) + 0.4mm);
+  border-top: var(--table-line);
+  border-left: var(--table-line);
+}
+.head {
+  padding: 1.5mm 2mm;
+  border-right: var(--table-line);
+  border-bottom: var(--table-line);
+  background: #d6e5f3;
+  font-family: var(--kid);
+  font-size: 14pt;
+  font-weight: 700;
+  text-align: center;
+}

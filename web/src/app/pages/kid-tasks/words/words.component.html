@@ -32,7 +32,7 @@
   </ng-container>
 
   @for (page of state.pages; track $index) {
-    <app-page-sheet [how]="'wp.how' | t" [done]="state.done">
+    <app-page-sheet [done]="state.done">
         <app-match-block [rows]="page.words.length" leftWidth="72mm" rightWidth="34mm" [left]="wordCell" [right]="picCell" />
         <ng-template #wordCell let-i><span class="word" [class.caps]="state.caps">{{ word(page.words[i]) }}</span></ng-template>
         <ng-template #picCell let-i><span class="pic">{{ pic(page.words[page.right[i]]) }}</span></ng-template>

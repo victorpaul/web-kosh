@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { OP_SIGNS, RulerOp, RulerTask, resultOf } from '../number-line.model';
 import { HEROES, HeroKey } from '../heroes';
-import { ANSWER_BOX, FIRST_NUMBER_RADIUS, ROW_WIDTH, SUM_X, layoutRow } from './ruler-row.layout';
+import { ANSWER_BOX, DOT_RADIUS, FIRST_NUMBER_RADIUS, ROW_WIDTH, SUM_X, layoutRow } from './ruler-row.layout';
 
 /* One sum with its own ruler below it. `example`: the same row worked through — the first number's place,
    the second number as counted jumps, and the result carried back into the box. */
@@ -27,6 +27,7 @@ export class RulerRowComponent {
   readonly sumX = SUM_X;
   readonly box = ANSWER_BOX;
   readonly firstNumberRadius = FIRST_NUMBER_RADIUS;
+  readonly dotRadius = DOT_RADIUS;
   readonly sign = computed(() => OP_SIGNS[this.op()]);
   readonly result = computed(() => resultOf(this.op(), this.task()));
   readonly layout = computed(() => layoutRow(this.op(), this.task(), this.max(), this.example(), this.height(), this.hero() !== null));

@@ -37,7 +37,7 @@
   </ng-container>
 
   @for (op of activeOps(); track op) {
-    <app-page-sheet [how]="howKey(op) | t" [done]="state.done">
+    <app-page-sheet [done]="state.done">
       @if (state.cards) {
         @let cardsGrid = cardGrid(op);
         <div class="cards" [style.--cols]="cardsGrid.cols" [style.--cell]="cardsGrid.cell + 'mm'" [style.--card-h]="cardsGrid.cardHeight + 'mm'" [style.--animal]="cardsGrid.animal + 'mm'">

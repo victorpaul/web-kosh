@@ -111,9 +111,9 @@ A new page should read almost like a list of `<app-*>` tags in its template.
   both `core/i18n/strings/uk.ts` and `en.ts`. Missing keys fall back to English,
   then to the key itself. Ukrainian is the main language of kid tasks.
 - Key prefixes: `nav.`, `site.`, `timeline.`, `theme.`, `app.` (site chrome);
-  `kids.`, `common.`, `w.`, `m.`, `col.`, `learn.`, `ruler.`, `c.`, `a.`, `p.` (kid tasks:
-  dashboard, shared, writing, math, column math, learn column adding, number line, colours,
-  arrow paths, papers).
+  `kids.`, `common.`, `w.`, `m.`, `col.`, `learn.`, `ruler.`, `prob.`, `c.`, `wp.`, `a.`, `p.` (kid tasks:
+  dashboard, shared, writing, math, column math, learn column adding, number line, word problems,
+  colours, words & pictures, arrow paths, papers).
 - In code use `I18nService.t()`; in templates the `t` pipe. Both read the
   `lang` signal, so OnPush views re-render on a language switch with no
   extra wiring. Don't cache translated text in state.
@@ -133,6 +133,7 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
 
 - `kid-tasks.routes.ts` — dashboard + one route per worksheet page:
   `home/` (cards), `writing/`, `math/`, `number-line/` (sums on a ruler), `learn-add/` (learn column adding),
+  `problems/` (word problems),
   `column/` (column math), `colors/`, `words/` (words & pictures), `paths/`
   (arrow paths), `papers/`.
 - Each page = `<page>.model.ts` (types, defaults, **pure generator
@@ -163,7 +164,7 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
     keeps `min` on and shows `minMessageKey` with `{n}`),
     `sheet-actions` (Generate? / Print / "save as" name / Save / hint; extra
     buttons projected; printing is handled inside),
-    `page-sheet` (one A4 page: `how` (empty = no instruction line), optional `note`, body, "Done!" box; owns
+    `page-sheet` (one A4 page: body, "Done!" box; owns
     the page break),
     `number-stepper` (field + big − / + buttons, optional `captionKey`, clamps to min/max itself and
     emits a clean number; `size="small"` for in-sheet toolbars — use it for
@@ -183,7 +184,7 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
 - Shared worksheet CSS is global in `src/styles/_worksheets.scss`, scoped under
   `.ws` (tokens, rail, inputs, pills, the white A4 `.sheet`, print rules);
   page SCSS keeps only what is specific to that page. `.sheet.page` is the shared
-  "exactly one A4 page" sheet (instruction `.how`, `.body`, `.done` box, page
+  "exactly one A4 page" sheet (`.body`, `.done` box, page
   breaks) used by colours and arrow paths.
 - Words & pictures: `words/vocabulary.ts` lists pictures (emoji) with ONE clear
   name; the words are i18n keys `v.<key>` in both languages. Leave out
@@ -209,14 +210,18 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   the child draws the same arrows, so rows need room between sum and ruler (fewer rows = more, `plainRowHeight`). The ruler looks like a
   real wooden one (pale yellow, marks hanging from the upper edge, faint tenths). The example
   links the sum to the ruler: blue = the first number and its place, coral = the second number, split into an
-  arrow per jump (jumps carry no numbers, owner's choice), green = the result, its arrow going into the box from the right side. Only the example has coloured lines. Geometry in mm is in
+  arrow per jump (jumps carry no numbers, owner's choice), green = the result, its arrow going into the box from the right side. Only the example has coloured lines.
+  Every ruler has grey dashed arcs to trace (`jumpPlaceholders`), over every gap: only the needed ones would give the answer
+  away. The example skips the arc under its hero. The same grey marks link the sum to the ruler: a dot under the first number
+  and over every ruler number (step 1: mark the start), an arc over the second number (step 2: that many jumps); the
+  example has them coloured in. Geometry in mm is in
   `ruler-row/ruler-row.layout.ts`. `heroes.ts`: who jumps and the treat beside the answer box
   (frog–fly, bunny–carrot, dino–chicken); every row gets a random one of the enabled heroes,
-  never the same twice in a row, so the instruction names nobody. On the ruler the hero appears only in the example, behind the first number — never at 0, a child would count from there. Adding has no crossing lines; taking away has exactly one, which is why its
+  never the same twice in a row. On the ruler the hero appears only in the example, behind the first number — never at 0, a child would count from there. Adding has no crossing lines; taking away has exactly one, which is why its
   example starts in the right part of the ruler (`exampleStarts`).
 - Learn column adding: the teaching page for a child who finds maths hard and can hardly read (the
   owner's real goal; column math is the practice page). Addition only, never a carry, no zeros; levels are
-  just number size (43 + 5 · 43 + 25 · 243 + 315). **No words on the sheet** (empty `how`): one sum is a
+  just number size (43 + 5 · 43 + 25 · 243 + 315). **No words on the sheet**: one sum is a
   strip of picture cards top to bottom (`step-strip/`): "12 + 1 =" → the same column with arrows showing
   where each number goes → one card per place (column highlighted, "2 + 1 = 3" beside it, the missing digit
   of a shorter number is an empty box; amber arrows carry the column's top digit over and its bottom digit
@@ -224,10 +229,26 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   side, split by a line: the example done (left) and the same cards with empty boxes (right); example off =
   two empty strips. Sticks & dots under each step's sum are a switch. Geometry is in squares
   (`step-strip.layout.ts`); the square size is the biggest that fits two strips across (`cellMmFor`).
+- Word problems (`problems/`): compound problems from the school book — the whole and two parts are known,
+  find the third. The sheet is the book's table: Задача · Вид задачі («Складена задача.») · Розв'язання.
+  The whole solution cell is notebook squares (5mm, 18 across) and everything in it takes whole squares:
+  the short record (three lines of two squares, text in the lower square), written out only in the first
+  row as the example, then labelled room for «I спосіб» and «II спосіб». Levels: 1 up to 50, 2 up to 100,
+  no crossing a ten; 3 up to 100 with crossing (`problems.model.spec.ts`). 2–3 problems a page (more do
+  not fit). Stories are i18n keys `prob.s.<story>.*`; nouns after numbers are `one|few|many` forms
+  picked by `core/i18n/plural.ts`. Themes are toggles: everyday and Minecraft (the owner's daughter loves
+  it). Minecraft stories pick three different things (`prob.thing.*`: 20 blocks to mine, building blocks,
+  hostile mobs only — near the base or attacking the player, forest and farm animals with the owner's
+  cute names: овечки, курочки, свинки; gems for a necklace) and, where the story has one, an actor (player, villager, trader) per problem —
+  all in `STORY_DEFS`; the spec checks every story's keys exist in both languages. A thing key is either counted with a unit or
+  by its own forms, never both (`diamond` the block vs `diamondGem`). The short record must fit 18 squares:
+  keep labels and units short (necklace uses «к.»).
+  Every Minecraft story has a picture under its type (`icon` in `STORY_DEFS`): items from the Kenney
+  Voxel Pack (CC0, from OpenGameArt) in `public/img/kid-tasks/problems/`; `tree.svg` is its leaves and
+  trunk tiles put together.
 - Arrow paths: difficulty is only the number of steps (3–14, default 6; the
   grid's width and longest step grow with it — `gridFor()`). No pre-drawn example step:
-  the owner found it confusing. No instruction text on the sheet either (owner's
-  choice; like learn column adding). Field height is a setting in rows
+  the owner found it confusing. Field height is a setting in rows
   (`height` on the puzzle, missing = square in old saves — `heightOf()`): from
   square up to the whole A4 page (`maxHeightFor()` in `paths.scenery.ts`; the
   drawing is always 150mm wide, its height follows the rows). The generator's guarantees (start on the left
@@ -262,13 +283,14 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   `markForCheck()`.
 
 Worksheet design rules (audience: kids 8+, including autistic kids):
-- One task type per page, same layout every time, a short instruction line in
-  the kid font (Andika). No title and no "Name: ____" on the printed sheet.
+- One task type per page, same layout every time. **No instruction text on any
+  sheet** — never add one (owner: the tasks are obvious without it). No title and
+  no "Name: ____" either.
 - Every task must have **exactly one correct answer**; no trick questions.
   When changing a generator, run it many times (uniqueness, answer present,
   no duplicates) before calling it done.
 - Task types are toggles, each with its own difficulty 1–3; the level changes
-  parameters, not the wording (unless a level adds a rule: `c.how.<task>.<level>`).
+  parameters, not the wording.
 - The sheet is always paper-white with dark ink, even in dark theme. Say in
   the rail when a page needs a colour printer.
 - Check changes by printing to PDF: each sheet must fit one A4 page.

@@ -52,10 +52,6 @@ export class ColorsComponent {
   phrase(c: ColorKey, s: ShapeKey): string {
     return `${this.colorWord(c, s)} ${this.i18n.t(`c.shape.${s}`)}`;
   }
-  howKey(task: TaskKey): string {
-    const levelKey = `c.how.${task}.${this.state.pages[task]?.level}`;
-    return this.i18n.has(levelKey) ? levelKey : `c.how.${task}`;
-  }
 
   /* ---------- view helpers ---------- */
   activeTasks(): TaskKey[] {

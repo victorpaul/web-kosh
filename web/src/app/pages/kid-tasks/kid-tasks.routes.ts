@@ -7,6 +7,7 @@ export const KID_TASKS_ROUTES: Routes = [
   { path: 'math', loadComponent: () => import('./math/math.component').then((m) => m.MathComponent) },
   { path: 'number-line', loadComponent: () => import('./number-line/number-line.component').then((m) => m.NumberLineComponent) },
   { path: 'learn-add', loadComponent: () => import('./learn-add/learn-add.component').then((m) => m.LearnAddComponent) },
+  { path: 'problems', loadComponent: () => import('./problems/problems.component').then((m) => m.ProblemsComponent) },
   { path: 'column', loadComponent: () => import('./column/column.component').then((m) => m.ColumnComponent) },
   { path: 'colors', loadComponent: () => import('./colors/colors.component').then((m) => m.ColorsComponent) },
   { path: 'words', loadComponent: () => import('./words/words.component').then((m) => m.WordsComponent) },

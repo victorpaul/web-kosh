@@ -32,11 +32,22 @@
     <text class="label" [attr.x]="tick.x" [attr.y]="row.labelY">{{ tick.value }}</text>
   }
 
+  <!-- to fill in. Step 1, the start: the dot under the first number and the same dot over its place on the ruler -->
+  <circle class="dot" [attr.cx]="sumX.a" [attr.cy]="row.startDotY" [attr.r]="dotRadius" />
+  @for (tick of row.ticks; track tick.value) {
+    <circle class="dot" [attr.cx]="tick.x" [attr.cy]="row.rulerDotY" [attr.r]="dotRadius" />
+  }
+  <!-- step 2, the jumps: the arc over the second number and the same arcs over the ruler -->
+  <path class="over-second" [class]="example() ? 'line jump' : 'placeholder'" [attr.d]="row.overSecond" />
+  <path class="placeholder" [attr.d]="row.jumpPlaceholders" />
+
   @if (row.guides; as guides) {
     <!-- the first number and its place -->
     <circle class="line start" [attr.cx]="sumX.a" [attr.cy]="row.sumY" [attr.r]="firstNumberRadius" />
     <path class="line start" [attr.d]="guides.startLine" />
     <circle class="line start" [attr.cx]="guides.startX" [attr.cy]="row.labelY" r="4.2" />
+    <circle class="dot marked" [attr.cx]="sumX.a" [attr.cy]="row.startDotY" [attr.r]="dotRadius" />
+    <circle class="dot marked" [attr.cx]="guides.startX" [attr.cy]="row.rulerDotY" [attr.r]="dotRadius" />
     @if (cast(); as hero) {
       <text class="hero small" [attr.transform]="place(guides.hero.x, guides.hero.y, hero.looksLeft && mirroredOnRuler())">{{ hero.emoji }}</text>
     }

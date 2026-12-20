@@ -56,9 +56,6 @@ export class NumberLineComponent {
   heroOptions(): ToggleOption[] {
     return HERO_KEYS.map((key) => ({ value: key, label: `${HEROES[key].emoji} ${this.i18n.t(`ruler.hero.${key}`)}` }));
   }
-  howKey(op: RulerOp): string {
-    return this.state.heroes.length ? `ruler.how.heroes.${op}` : `ruler.how.${op}`;
-  }
   /* row 0 is the example */
   heroOf(page: RulerPage, row: number): HeroKey | null {
     return page.heroes[row] ?? null;

@@ -410,3 +410,26 @@ a.card {
     }
   }
 }
+
+.peek.record {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--kid);
+  font-size: 15px;
+  font-weight: 700;
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brace {
+    align-self: stretch;
+    width: 7px;
+    border: 1.6px solid #16243c;
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+  }
+}
