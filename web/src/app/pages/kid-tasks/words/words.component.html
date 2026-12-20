@@ -3,8 +3,8 @@
     <app-rail-group titleKey="wp.count">
       <app-number-stepper [label]="'wp.count' | t" [value]="state.count" [min]="limits.minWords" [max]="limits.maxWords" (valueChange)="setCount($event)" />
       <p class="hint">{{ 'wp.available' | t: { n: available() } }}</p>
-      @if (available() < state.count) {
-        <p class="hint warn">{{ 'wp.fewWords' | t: { n: available(), want: state.count } }}</p>
+      @if (perSheet() < state.count) {
+        <p class="hint warn">{{ 'wp.fewWords' | t: { n: perSheet(), want: state.count } }}</p>
       }
     </app-rail-group>
 
@@ -51,7 +51,13 @@
     <app-page-sheet [done]="state.done">
         <app-match-block [rows]="page.words.length" leftWidth="72mm" rightWidth="34mm" [left]="wordCell" [right]="picCell" />
         <ng-template #wordCell let-i><span class="word" [class.caps]="state.caps">{{ word(page.words[i]) }}</span></ng-template>
-        <ng-template #picCell let-i><span class="pic">{{ pic(page.words[page.right[i]]) }}</span></ng-template>
+        <ng-template #picCell let-i>
+          @if (isDrawing(page.words[page.right[i]])) {
+            <img class="drawing" [src]="pic(page.words[page.right[i]])" alt="" />
+          } @else {
+            <span class="pic">{{ pic(page.words[page.right[i]]) }}</span>
+          }
+        </ng-template>
     </app-page-sheet>
   }
 </app-worksheet-layout>

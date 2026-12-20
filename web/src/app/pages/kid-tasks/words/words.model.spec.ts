@@ -1,18 +1,33 @@
 import { EN } from '../../../core/i18n/strings/en';
 import { UK } from '../../../core/i18n/strings/uk';
 import { VOCABULARY, VOCABULARY_SETS } from './vocabulary';
-import { WordFilter, candidates, firstLetters, makePage, syllableCount } from './words.model';
+import { WordFilter, candidates, differentLooks, firstLetters, makePage, syllableCount } from './words.model';
 
 const ANY: WordFilter = { syllables: [1, 2, 3, 4], letters: [], part: '', noSoftO: false, minLength: 1, maxLength: 20, sets: VOCABULARY_SETS };
 const uk = (filter: Partial<WordFilter>): string[] => candidates((key) => UK[`v.${key}`], 'uk', { ...ANY, ...filter }).map((key) => UK[`v.${key}`]);
 const en = (filter: Partial<WordFilter>): string[] => candidates((key) => EN[`v.${key}`], 'en', { ...ANY, ...filter }).map((key) => EN[`v.${key}`]);
 
 describe('VOCABULARY', () => {
-  it('has a different key, picture and word everywhere, in both languages', () => {
+  it('has a different key and word everywhere, in both languages', () => {
     const different = (values: string[]) => expect(values.filter((v, i) => !v || values.indexOf(v) !== i)).toEqual([]);
     different(VOCABULARY.map((v) => v.key));
-    different(VOCABULARY.map((v) => v.pic));
-    for (const strings of [UK, EN]) different(VOCABULARY.map((v) => strings[`v.${v.key}`]?.toLowerCase()));
+    different(VOCABULARY.map((v) => UK[`v.${v.key}`]?.toLowerCase()));
+    different(VOCABULARY.filter((v) => v.enSyllables).map((v) => EN[`v.${v.key}`]?.toLowerCase()));
+    expect(VOCABULARY.filter((v) => !v.enSyllables && EN[`v.${v.key}`])).toEqual([]);
+  });
+
+  it('ties look-alikes to a word that is not tied itself, and two words for one picture always', () => {
+    const find = (key: string) => VOCABULARY.find((v) => v.key === key);
+    expect(VOCABULARY.filter((v) => v.like && (!find(v.like) || find(v.like)!.like))).toEqual([]);
+    for (const v of VOCABULARY) {
+      const samePicture = VOCABULARY.filter((other) => other.pic === v.pic);
+      expect(new Set(samePicture.map((other) => other.like ?? other.key)).size).withContext(v.key).toBe(1);
+    }
+  });
+
+  it('has Ukrainian words for every letter a word can start with', () => {
+    const letters = new Set(VOCABULARY.map((v) => UK[`v.${v.key}`][0].toLowerCase()));
+    expect([...'абвгґдеєжзіїйклмнопрстуфхцчшщюя'].filter((letter) => !letters.has(letter))).toEqual([]);
   });
 
   it('has a name and at least five words for every set', () => {
@@ -54,13 +69,13 @@ describe('candidates', () => {
   });
 
   it('ignores letters of the other alphabet, so a language switch does not empty the sheet', () => {
-    expect(en({ letters: ['ї'] }).length).toBe(VOCABULARY.length);
+    expect(en({ letters: ['ї'] }).length).toBe(VOCABULARY.filter((v) => v.enSyllables).length);
   });
 
   it('finds a syllable anywhere in the word, whatever the case, spaces and apostrophe', () => {
     expect(uk({ part: ' МА ' })).toContain('машина');
     expect(uk({ part: 'ма' }).every((word) => word.includes('ма'))).toBeTrue();
-    expect(uk({ part: "м'я" })).toEqual(jasmine.arrayWithExactContents(['м’яч', 'м’ясо']));
+    expect(uk({ part: "м'я" })).toEqual(jasmine.arrayWithExactContents(['м’яч', 'м’ясо', 'хом’як']));
   });
 
   it('leaves out words with йо or ьо when asked to', () => {
@@ -85,6 +100,16 @@ describe('firstLetters', () => {
 });
 
 describe('makePage', () => {
+  it('never puts similar pictures on one sheet, and still fills it', () => {
+    const pool = ['car', 'taxi', 'automobile', 'mouse', 'rat', 'hamster', 'apple'];
+    expect(differentLooks(pool)).toBe(3);
+    for (let i = 0; i < 200; i++) {
+      const { words } = makePage(pool, 3, []);
+      expect(words.length).toBe(3);
+      expect(differentLooks(words)).toBe(3);
+    }
+  });
+
   it('takes words not used on the other sheets first', () => {
     const pool = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
     for (let i = 0; i < 200; i++) {

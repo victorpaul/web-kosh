@@ -13,19 +13,22 @@ import { ToggleGroupComponent, ToggleOption } from '../components/toggle-group/t
 import { SheetActionsComponent } from '../components/sheet-actions/sheet-actions.component';
 import { VOCABULARY, VOCABULARY_SETS } from './vocabulary';
 import {
-  DEFAULT_WORDS, MAX_LENGTH, MAX_WORDS, MIN_LENGTH, MIN_WORDS, SYLLABLE_CHOICES, WordFilter, WordsPage, candidates, firstLetters, makePage,
+  DEFAULT_WORDS, MAX_LENGTH, MAX_WORDS, MIN_LENGTH, MIN_WORDS, SYLLABLE_CHOICES, WordFilter, WordsPage, candidates, differentLooks, firstLetters, makePage,
 } from './words.model';
 
 const KEY = 'worksheet-press-words-v1';
 const MAX_SHEETS = 4;
-/* the sets there were before words could be picked by syllables */
-const FIRST_SETS = VOCABULARY_SETS.slice(0, VOCABULARY_SETS.indexOf('home') + 1);
+/* how many sets there were in sheets saved before `knownSets`: up to `home`, then (with syllables) up to `tale` */
+const FIRST_SETS = 13;
+const SETS_WITH_SYLLABLES = 21;
 const PICS = new Map(VOCABULARY.map((v) => [v.key, v.pic]));
 
 interface WordsSheet extends WordFilter {
   name: string;
   /* words to join on each sheet */
   count: number;
+  /* how many picture sets there were when it was saved */
+  knownSets: number;
   caps: boolean;
   sheets: number;
   done: boolean;
@@ -73,6 +76,13 @@ export class WordsComponent {
   /* how many words the current settings can draw from */
   available(): number {
     return this.pool().length;
+  }
+  /* fewer than asked when the words run out; similar pictures never share a sheet */
+  perSheet(): number {
+    return Math.min(this.state.count, differentLooks(this.pool()));
+  }
+  isDrawing(key: string): boolean {
+    return this.pic(key).startsWith('/');
   }
   readonly syllableOptions: ToggleOption[] = SYLLABLE_CHOICES.map((n) => ({
     value: String(n),
@@ -165,9 +175,10 @@ export class WordsComponent {
   private syncPages(): void {
     const s = this.state;
     const pool = this.pool();
-    const want = Math.min(s.count, pool.length);
+    const want = this.perSheet();
     const fits = (p: WordsPage) =>
       p.words.length === want &&
+      differentLooks(p.words) === want &&
       p.words.every((k) => PICS.has(k) && pool.includes(k));
     const keep = s.pages.filter(fits).slice(0, s.sheets);
     while (keep.length < s.sheets) keep.push(makePage(pool, want, keep.flatMap((p) => p.words)));
@@ -189,10 +200,12 @@ export class WordsComponent {
       done: true,
       sets: [...VOCABULARY_SETS],
       pages: [],
+      knownSets: raw.syllables ? SETS_WITH_SYLLABLES : FIRST_SETS,
       ...raw,
     };
     /* a sheet saved with every set there was then also gets the sets added later */
-    if (!raw.syllables && FIRST_SETS.every((set) => s.sets.includes(set))) s.sets = [...VOCABULARY_SETS];
+    if (VOCABULARY_SETS.slice(0, s.knownSets).every((set) => s.sets.includes(set))) s.sets = [...VOCABULARY_SETS];
+    s.knownSets = VOCABULARY_SETS.length;
     /* sheets saved before picture sets existed (or with a set that is gone) get every set */
     s.sets = s.sets.filter((set) => (VOCABULARY_SETS as readonly string[]).includes(set));
     if (!s.sets.length) s.sets = [...VOCABULARY_SETS];

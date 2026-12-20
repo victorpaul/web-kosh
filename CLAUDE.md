@@ -187,9 +187,11 @@ Ported from a standalone plain-JS app, behaviour kept 1:1.
   "exactly one A4 page" sheet (`.body`, `.done` box, page
   breaks) used by colours and arrow paths.
 - Words & pictures: `words/vocabulary.ts` lists pictures (emoji) with ONE clear
-  name; the words are i18n keys `v.<key>` in both languages. Leave out
-  look-alikes (🐔/🐓, 🧸 vs 🐻, 🍬/🍭, 🌳/🌲…) and keep every word unique per
-  language, or a sheet can have two right answers. Length filters count
+  name; the words are i18n keys `v.<key>`, unique per language. Look-alikes (🚗/🚕, 🐭/🐀, 🐔/🐓) and second names of
+  one picture (діамант/алмаз) point to one base word with `like`: such words never share a sheet, or it
+  would have two right answers. A word without `enSyllables` is for Ukrainian sheets only (no `v.` key in `en.ts`).
+  Things with no emoji (ґудзик, юла, акваріум…) are our own flat SVGs in `public/img/kid-tasks/words/<key>.svg`.
+  Adding a picture set: new sets go last; `knownSets` then switches them on in sheets that had every set on. Length filters count
   letters only and use the current language; after a language switch only
   pages that no longer fit are regenerated. Every picture has a `set` (the
   math picture sets, plus ones used only here); the sheet uses only enabled sets. Look at a new picture as Windows
